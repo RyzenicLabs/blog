@@ -11,8 +11,9 @@ queue -> a: message + lock token\nDeliveryCount = 1
 
 happy: Processing succeeds {
   shape: edge-group
-  a -> a: handle order
+  a -> a: handle order (start)
   a -> queue: renew lock
+  a -> a: handle order (finish)
   a -> queue: complete(lock token)
   queue -> queue: delete message
 }

@@ -4,7 +4,7 @@ fresh: "CatalogClient\n(new)"
 fresh2: "CatalogClient\n(new)"
 stale: "CatalogClient\nheld by a singleton\nfor 3 min"
 
-factory: "IHttpClientFactory\n\"catalog\" handlers" {
+factory: "IHttpClientFactory\n\"CatalogClient\" handlers" {
   active: "active handler\n+ connection pool"
   expired: "expired handler\n+ connection pool" {style.stroke-dash: 4}
 }

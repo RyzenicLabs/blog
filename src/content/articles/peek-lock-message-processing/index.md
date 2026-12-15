@@ -1,16 +1,16 @@
 ---
 title: "Peek-lock message processing: what the lock really promises"
 description: "How peek-lock receive works in a message broker, why it gives at-least-once delivery, and how lock expiry, renewal and dead-lettering shape a reliable consumer."
-date: 2026-12-13
+date: 2026-12-16
 author: akhila
 topic: distributed-systems
 tags: [messaging, azure-service-bus, idempotency, queues]
-coverAlt: "A queue of envelopes on a conveyor, one held under a padlock while a stopwatch counts down."
+coverAlt: "A queue of envelopes on a conveyor, one held under a padlock while a stopwatch counts down; a tag reads 'lock 60s', with an Azure badge in the corner."
 coverMotif: queue
-draft: true
+draft: false
 ---
 
-A queue consumer has one hard question to answer for every message: when is it safe for the broker to forget this message? Answer too early and a crash loses work. Answer too late and the work runs twice. Peek-lock is the answer most brokers give, and it is worth understanding exactly, because almost every "we processed that order twice" incident comes back to a misunderstanding of what the lock promises.
+A queue consumer has one hard question to answer for every message: when is it safe for the broker to forget this message? Answer too early and a crash loses work. Answer too late and the work runs twice. Peek-lock (or a close cousin such as SQS's visibility timeout) is the answer many queue brokers give, and it is worth understanding exactly, because almost every "we processed that order twice" incident comes back to a misunderstanding of what the lock promises.
 
 This article uses Azure Service Bus as the running example because its documentation spells the mechanism out precisely. Amazon SQS's visibility timeout is the same idea under another name, and the same reasoning applies to it.
 
@@ -27,13 +27,13 @@ In **peek-lock**, the broker hands the message to one receiver and holds an excl
 
 If the receiver does none of these, the lock simply runs out and the message goes back to the front of the retrieval order.
 
-![Sequence: a producer sends order 42 to orders-queue. Worker A receives it with a lock and DeliveryCount 1. On success it handles the order, renews the lock and completes, and the queue deletes the message. If worker A crashes instead, the lock expires, and worker B receives the same message with a new lock and DeliveryCount 2.](./diagrams/peek-lock-sequence.png)
+![Sequence: a producer sends order 42 to orders-queue. Worker A receives it with a lock and DeliveryCount 1. On success it starts handling the order, renews the lock while the handler is still running, finishes handling and completes, and the queue deletes the message. If worker A crashes instead, the lock expires, and worker B receives the same message with a new lock and DeliveryCount 2.](./diagrams/peek-lock-sequence.png)
 
 ## The lock is a lease, not a guarantee
 
 The lock has a duration, set on the queue or subscription. In Service Bus the default is one minute and the maximum is five. A receiver that needs longer must renew the lock before it runs out, either by calling the renew operation itself or by letting the client library do it: the .NET `ServiceBusProcessor` renews automatically for up to `MaxAutoLockRenewalDuration`, which defaults to five minutes.
 
-Think of the lock as a lease with a timer, owned by a connection. Service Bus documents that a lock can be lost before its timer runs out, for example during a service update, when entity properties change, or when the client's connection drops. A lost lock surfaces as a `MessageLockLostException` (or the equivalent error in other SDKs), and the message becomes available to other receivers.
+Think of the lock as a lease with a timer, owned by a connection. Service Bus documents that a lock can be lost before its timer runs out, for example during a service update, when entity properties change, or when the client's connection drops. A lost lock surfaces as an error, `ServiceBusException` with reason `MessageLockLost` in the .NET SDK (the equivalent in other SDKs), and the message becomes available to other receivers. Unlike an expired lock, a lost lock does not increment the delivery count.
 
 This is the important consequence: **a consumer can still be working on a message that the broker has already handed to someone else.** Nothing stops worker A's code from running after its lock is gone. The broker only stops worker A from *completing* the message, because completion needs a valid lock. By then worker B may have started on the same order.
 
@@ -93,6 +93,9 @@ processor.ProcessErrorAsync += args =>
     logger.LogError(args.Exception, "Receive failed on {Entity}", args.EntityPath);
     return Task.CompletedTask;
 };
+
+// Nothing is received until the processor is started.
+await processor.StartProcessingAsync();
 ```
 
 Two details matter here. The dedupe record and the effect commit together, so there is no window where one exists without the other. And `AutoCompleteMessages` is off, so the code decides when to complete. With the default (`true`), the processor completes the message when the handler returns. If the handler throws without settling, the processor abandons the message whichever way that option is set.

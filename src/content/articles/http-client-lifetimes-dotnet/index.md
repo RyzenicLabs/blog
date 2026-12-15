@@ -1,13 +1,13 @@
 ---
 title: "HttpClient lifetimes in .NET: sockets, DNS and the handler underneath"
 description: "Why new HttpClient per request exhausts ports, why one forever-client misses DNS changes, and how PooledConnectionLifetime and IHttpClientFactory each fix both."
-date: 2026-12-13
+date: 2026-12-16
 author: akhila
-topic: api-design
+topic: networking
 tags: [dotnet, http, connection-pooling, dns]
 coverAlt: "The .NET logo beside a power strip of connection plugs cabled to one globe; one socket is empty and a fresh plug is on its way in."
 coverMotif: network
-draft: true
+draft: false
 ---
 
 `HttpClient` has a reputation for being easy to misuse, and the advice about it seems to contradict itself. "Don't create one per request" and "don't keep one forever" both sound right, and both are. The contradiction goes away once you stop thinking about the `HttpClient` object and look at what it wraps: a handler that owns a pool of TCP connections. Every lifetime rule in .NET's HTTP stack is really a rule about that pool.
@@ -35,7 +35,7 @@ public async Task<Product?> GetProductAsync(string id)
 }                                                  // pool disposed, connection closed
 ```
 
-Every call builds a handler, opens a new connection (DNS, TCP handshake, TLS handshake), sends one request and then closes the connection when the client is disposed. Apart from the wasted latency, closing has a cost that outlives the object. TCP requires the side that closes a connection first to stay in the TIME-WAIT state for twice the maximum segment lifetime. RFC 9293 takes the MSL to be two minutes, as an engineering choice. So the port a closed connection used is not released the moment you dispose the client.
+Every call builds a handler, opens a new connection (DNS, TCP handshake, TLS handshake), sends one request and then closes the connection when the client is disposed. Apart from the wasted latency, closing has a cost that outlives the object. TCP requires the side that closes a connection first to stay in the TIME-WAIT state for twice the maximum segment lifetime. RFC 9293 takes the MSL to be two minutes, as an engineering choice (operating systems use their own, often shorter, values). So the port a closed connection used is not released the moment you dispose the client.
 
 At a few requests per second nobody notices. Under load, closed sockets pile up in TIME-WAIT faster than they expire, the machine runs out of available ports, and new connections start to fail. The .NET guidance names this directly: reuse `HttpClient` instances for as many requests as possible, or you can exhaust the available ports.
 
@@ -106,6 +106,7 @@ builder.Services.AddHttpClient<CatalogClient>(client =>
     {
         client.BaseAddress = new Uri("https://catalog.example.com/");
     })
+    // .NET 5+; on older packages use ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { ... })
     .UseSocketsHttpHandler((handler, _) =>
         handler.PooledConnectionLifetime = TimeSpan.FromMinutes(2))
     .SetHandlerLifetime(Timeout.InfiniteTimeSpan); // the handler rotates connections itself
@@ -126,7 +127,7 @@ With the connection lifetime on the handler, factory-level rotation is redundant
 ## When to use which
 
 - **A library or a background worker with a few upstreams:** a long-lived `HttpClient` per upstream with `PooledConnectionLifetime` set. No container needed, and easy to reason about.
-- **An app that already uses dependency injection and wants named configurations, logging and resilience handlers:** `IHttpClientFactory` with typed clients, kept out of singletons, or with `UseSocketsHttpHandler` and a connection lifetime when they must live in one.
+- **An app that already uses dependency injection and wants named configurations, logging and resilience handlers:** `IHttpClientFactory` with typed clients, kept out of singletons, or with `UseSocketsHttpHandler` and a connection lifetime when they must live in one (.NET 5+; on older packages use `ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { ... })`).
 - **Anything that creates and disposes `HttpClient` with its own handler per call:** change it. That is the one pattern that is wrong everywhere.
 - **.NET Framework:** `SocketsHttpHandler` doesn't exist there, so use `IHttpClientFactory`.
 
@@ -136,4 +137,4 @@ With the connection lifetime on the handler, factory-level rotation is redundant
 - [Use IHttpClientFactory (.NET)](https://learn.microsoft.com/en-us/dotnet/core/extensions/httpclient-factory)
 - [SocketsHttpHandler.PooledConnectionLifetime](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.socketshttphandler.pooledconnectionlifetime)
 - [SocketsHttpHandler.PooledConnectionIdleTimeout](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.socketshttphandler.pooledconnectionidletimeout)
-- [RFC 9293: Transmission Control Protocol, TIME-WAIT and MSL](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.3.2)
+- [RFC 9293: Transmission Control Protocol, TIME-WAIT and MSL](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.4.2)

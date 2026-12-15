@@ -1,13 +1,13 @@
 ---
 title: "TLS SNI explained: how one IP address serves many HTTPS sites"
 description: "How the TLS server_name extension lets a server pick the right certificate before any HTTP is sent, what it leaks to the network, and the bugs it causes."
-date: 2026-12-13
+date: 2026-12-16
 author: akhila
 topic: networking
 tags: [tls, https, sni, ech]
 coverAlt: "Two cartoony servers shaking hands, one holding up a name tag that reads shop.example.com, with a key badge in the corner."
 coverMotif: handshake
-draft: true
+draft: false
 ---
 
 An HTTP/1.1 client must send the site's name in every request: the `Host` header is how one web server on one address serves many sites. HTTPS breaks that, because the TLS handshake happens before a single byte of HTTP is sent. The server has to present a certificate, which says which site it is, before it has seen the `Host` header that would tell it which site the client wants.
@@ -28,9 +28,9 @@ SNI is the `server_name` extension in the ClientHello. Its body is a list of nam
 - internationalised names are sent in their ASCII "A-label" form;
 - literal IPv4 and IPv6 addresses are not allowed.
 
-![A client opening https://shop.example.com sends a ClientHello with server_name shop.example.com to one server at 198.51.100.7:443. The server reads server_name and picks the certificate for shop.example.com. Other names select the blog.example.com certificate. No SNI or an unknown name gets a default certificate or an unrecognized_name alert.](./diagrams/one-ip-many-names.png)
+![A client opening https://shop.example.com sends a ClientHello with server_name shop.example.com to one server at 198.51.100.7:443. The server reads server_name and picks the certificate for shop.example.com. A server_name of blog.example.com selects the blog.example.com certificate. No SNI or an unknown name gets a default certificate or an unrecognized_name alert.](./diagrams/one-ip-many-names.png)
 
-The server reads the name before choosing anything. RFC 6066 says a server *may* use it to pick a certificate, and if it does, it confirms by returning an empty `server_name` extension. If it doesn't recognise the name, it can either abort the handshake with a fatal `unrecognized_name` alert or carry on, typically with its default certificate. The RFC discourages sending the alert as a mere warning, because clients react unpredictably to it.
+The server reads the name before choosing anything. RFC 6066 says a server *may* use it to pick a certificate, and if it does, it confirms by returning an empty `server_name` extension (in TLS 1.3, inside the encrypted EncryptedExtensions message). If it doesn't recognise the name, it can either abort the handshake with a fatal `unrecognized_name` alert or carry on, typically with its default certificate. The RFC discourages sending the alert as a mere warning, because clients react unpredictably to it.
 
 TLS 1.3 tightened this up. RFC 8446 requires every implementation to support `server_name` for applications that can use it, says clients *should* send it when applicable, and lets servers *require* it: a server that requires SNI should answer a ClientHello without one with a `missing_extension` alert. In other words, a modern client that connects without SNI may simply be refused.
 
@@ -42,7 +42,7 @@ SNI travels in the ClientHello, and the ClientHello is not encrypted. It can't b
 
 TLS 1.3 encrypts every handshake message after the ServerHello, including the certificate, which TLS 1.2 still sent unencrypted. That makes the SNI value the most explicit remaining signal about which site you are visiting. The ECH specification calls plaintext SNI perhaps the most sensitive information left unencrypted in TLS 1.3. Even if DNS lookups are encrypted and many sites share an address, the name is right there in the first packet.
 
-**Encrypted Client Hello (ECH)**, standardised in RFC 9849 in 2026, closes that gap. The client builds two ClientHellos. The *inner* one carries the real name and other sensitive extensions, and it is encrypted under a public key the server published. The *outer* one is what goes on the wire: it carries the encrypted inner hello and, in its own `server_name`, the public name of the provider's client-facing server rather than the real site. The client typically gets the key and that public name from DNS, through the HTTPS records defined in RFC 9848. An observer then learns that you reached the provider, but not which of the servers behind it (the RFC calls them the anonymity set) you are talking to. ECH is not enough on its own: the RFC notes that plaintext DNS queries and the server's IP address can still give the site away, so it works best with encrypted DNS and many sites behind one provider.
+**Encrypted Client Hello (ECH)**, standardised in RFC 9849 in 2026, closes that gap. The client builds two ClientHellos. The *inner* one carries the real name and other sensitive extensions, and it is encrypted under a public key the server published. The *outer* one is what goes on the wire: it carries the encrypted inner hello and, in its own `server_name`, the public name of the provider's client-facing server rather than the real site. The client typically gets the key and that public name from DNS, from DNS, in the `ech` parameter of an HTTPS record (RFC 9460), as specified in RFC 9848. An observer then learns that you reached the provider, but not which of the servers behind it (the RFC calls them the anonymity set) you are talking to. ECH is not enough on its own: the RFC notes that plaintext DNS queries and the server's IP address can still give the site away, so it works best with encrypted DNS and many sites behind one provider.
 
 ## SNI as a routing key
 
@@ -112,5 +112,5 @@ When a TLS error makes no sense, check which name went into the ClientHello firs
 - [RFC 9113, Section 9.1.1: HTTP/2 connection reuse](https://www.rfc-editor.org/rfc/rfc9113.html#section-9.1.1)
 - [RFC 9110, Section 15.5.20: 421 Misdirected Request](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.20)
 - [nginx ngx_stream_ssl_preread_module](https://nginx.org/en/docs/stream/ngx_stream_ssl_preread_module.html)
-- [OpenSSL s_client manual](https://docs.openssl.org/3.0/man1/openssl-s_client/)
-- [curl manual: --connect-to](https://curl.se/docs/manpage.html)
+- [OpenSSL s_client manual](https://docs.openssl.org/3.5/man1/openssl-s_client/)
+- [curl manual: --connect-to](https://curl.se/docs/manpage.html#--connect-to)
