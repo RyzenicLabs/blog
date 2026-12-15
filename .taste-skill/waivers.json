@@ -1,0 +1,7 @@
+[
+  {
+    "check": "hero-lines",
+    "target": "section.hero h1",
+    "reason": "About's h1 is final (38 characters, 'About the RyzenicLabs engineering blog') and sets in three lines at 1440; the check fills it to the split hero's 43-character maximum instead"
+  }
+]

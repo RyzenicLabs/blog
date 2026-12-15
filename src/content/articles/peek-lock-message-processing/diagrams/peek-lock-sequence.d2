@@ -1,0 +1,26 @@
+shape: sequence-diagram
+
+producer: Producer
+queue: orders-queue
+a: Worker A
+b: Worker B
+
+producer -> queue: send(order 42)
+a -> queue: receive (peek-lock)
+queue -> a: message + lock token\nDeliveryCount = 1
+
+happy: Processing succeeds {
+  shape: edge-group
+  a -> a: handle order
+  a -> queue: renew lock
+  a -> queue: complete(lock token)
+  queue -> queue: delete message
+}
+
+crash: Worker A crashes instead {
+  shape: edge-group
+  a -> a: handle order… process dies
+  queue -> queue: lock expires,\nmessage visible again
+  b -> queue: receive (peek-lock)
+  queue -> b: same message, new lock\nDeliveryCount = 2
+}

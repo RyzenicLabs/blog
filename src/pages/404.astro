@@ -1,0 +1,13 @@
+---
+/** Not found: one line and the two ways back. No search (the site has none). */
+import Base from '../layouts/Base.astro';
+import Listing from '../components/Listing.astro';
+---
+<Base noindex title="Page not found · RyzenicLabs Engineering" description="This page does not exist on the RyzenicLabs engineering blog. The home page and the list of all articles are one link away.">
+  <Listing title="Page not found" lead="The address may be mistyped, or the page may have moved.">
+    <div class="btn-row">
+      <a class="btn btn--primary" href="/">Go to the home page</a>
+      <a class="btn btn--secondary" href="/articles/">See all articles</a>
+    </div>
+  </Listing>
+</Base>

@@ -1,0 +1,28 @@
+name: CI
+
+# The check a pull request (and any branch push but main) gets before the owner merges: install, build
+# (content validation, astro check, astro build) and test. It never deploys; deploy.yml deploys main only.
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test

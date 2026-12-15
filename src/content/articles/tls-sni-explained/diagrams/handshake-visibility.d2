@@ -1,0 +1,21 @@
+shape: sequence-diagram
+
+client: Client
+net: On-path observer
+server: Server
+
+clear: Sent in the clear {
+  shape: edge-group
+  client -> server: "ClientHello: server_name, ALPN, key share"
+  server -> client: "ServerHello: key share"
+}
+
+enc: Encrypted with handshake keys (TLS 1.3) {
+  shape: edge-group
+  server -> client: "EncryptedExtensions"
+  server -> client: "Certificate, CertificateVerify, Finished"
+  client -> server: "Finished"
+}
+
+client -> server: "HTTP request (application data)"
+net.seen: "sees: IP addresses, ports, server_name\ndoes not see: certificate, URL path, headers" {shape: page}

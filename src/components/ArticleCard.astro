@@ -1,0 +1,62 @@
+---
+/**
+ * One article as a card: the cover (an <img> of cover.svg, never inlined), the topic, the title (the link,
+ * stretched over the whole card), the one-sentence description, and the author and reading time.
+ * The kit's card (system.css, cards.css): a linked card lifts 2px and its picture grows inside its frame.
+ */
+import type { ArticleSummary } from '../lib/articles';
+
+interface Props {
+  article: ArticleSummary;
+  /** the title's heading level under the section's heading */
+  level?: 'h2' | 'h3';
+  /** the first screen's cards load at once; the rest lazily */
+  eager?: boolean;
+  /** leave the topic out (on a topic page it is the page's own) */
+  hideTopic?: boolean;
+  /** a list's only card: across the whole row, the cover at the left and the words beside it (from 768) */
+  wide?: boolean;
+}
+const { article: a, level = 'h3', eager = false, hideTopic = false, wide = false } = Astro.props;
+const Heading = level;
+---
+<article class:list={['card article-card', { 'article-card--wide': wide }]}>
+  <div class="article-card__cover m-zoom">
+    <img
+      src={`/articles/${a.slug}/cover.svg`}
+      width="1600"
+      height="900"
+      alt=""
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  </div>
+  {!hideTopic && <p class="article-card__topic">{a.topic.label}</p>}
+  <Heading class="card__title"><a class="article-card__link" href={`/articles/${a.slug}/`}>{a.title}</a></Heading>
+  <p class="card__text">{a.description}</p>
+  <p class="article-card__meta">{a.author.name}<span aria-hidden="true"> · </span><span class="visually-hidden">, </span>{a.minutes} min read</p>
+</article>
+
+<style>
+  /* page CSS inside the kit's card: the cover on top in an inset frame (cards.css .panel--top's margins),
+     one stretched link so the whole card is one target, and the meta line at the card's foot */
+  .article-card { position: relative; gap: var(--s-2); }
+  .article-card__cover {
+    order: -1; margin: calc(var(--c-gap, 8px) - var(--c-pad, var(--card-pad))) calc(var(--c-gap, 8px) - var(--c-pad, var(--card-pad))) var(--s-4);
+    aspect-ratio: 16 / 9; border-radius: calc(var(--c-r, var(--r-lg)) - var(--c-gap, 8px)); background: var(--surface);
+  }
+  .article-card__cover > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .article-card__topic { font-size: var(--t-label); font-weight: 500; color: var(--muted); }
+  .article-card :global(.card__title) { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em; overflow-wrap: anywhere; text-wrap: pretty; }
+  .article-card__link { color: inherit; text-decoration: none; }
+  .article-card__link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
+  .article-card .card__text { color: var(--ink); font-size: var(--t-body); line-height: 1.5; overflow-wrap: anywhere; }
+  .article-card__meta { margin-top: auto; padding-top: var(--s-3); font-size: var(--t-small); color: var(--muted); }
+  @media (min-width: 768px) {
+    .article-card--wide { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-auto-rows: min-content; column-gap: var(--s-7); align-content: center; }
+    .article-card--wide > :not(.article-card__cover) { grid-column: 2; }
+    .article-card--wide .article-card__cover { grid-column: 1; grid-row: 1 / span 5; margin-bottom: calc(var(--c-gap, 8px) - var(--c-pad, var(--card-pad))); align-self: start; }
+    .article-card--wide .article-card__meta { margin-top: var(--s-2); }
+  }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

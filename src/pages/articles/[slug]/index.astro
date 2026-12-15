@@ -1,0 +1,97 @@
+---
+/**
+ * The article page: the header, the reading column (TOC, body with its Sources, AI note, author card)
+ * and up to two related articles. The column carries data-motion="off": nothing in it moves.
+ * Drafts never build (getPublished), except in a SHOW_DRAFTS=1 preview.
+ */
+import type { GetStaticPaths } from 'astro';
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import AiNote from '../../../components/AiNote.astro';
+import ArticleHeader from '../../../components/ArticleHeader.astro';
+import AuthorCard from '../../../components/AuthorCard.astro';
+import CodeCopy from '../../../components/CodeCopy.astro';
+import Related from '../../../components/Related.astro';
+import Toc from '../../../components/Toc.astro';
+import { slugOf } from '../../../covers/entry';
+import Base from '../../../layouts/Base.astro';
+import { getPublished } from '../../../lib/articles';
+import { readingTime } from '../../../lib/reading-time';
+import { relatedArticles } from '../../../lib/related';
+import { extractToc } from '../../../lib/toc';
+import '../../../styles/prose.css';
+import { TOPICS } from '../../../topics';
+
+export const getStaticPaths = (async () => {
+  const all = await getPublished();
+  return all.map((entry) => ({ params: { slug: slugOf(entry) }, props: { entry, all } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  entry: CollectionEntry<'articles'>;
+  all: CollectionEntry<'articles'>[];
+}
+const { entry, all } = Astro.props;
+const { data } = entry;
+const slug = slugOf(entry);
+const author = await getEntry(data.author);
+if (!author) throw new Error(`article ${slug}: unknown author ${data.author.id}`);
+const { Content, headings } = await render(entry);
+const toc = extractToc(headings);
+const minutes = readingTime(entry.body ?? '');
+const topic = { id: data.topic, label: TOPICS[data.topic] };
+const related = relatedArticles(all, entry).map((e) => ({
+  slug: slugOf(e),
+  title: e.data.title,
+  description: e.data.description,
+  date: e.data.date,
+  coverAlt: e.data.coverAlt,
+}));
+---
+<Base title={data.title} description={data.description} ogImage={`/og/${slug}.png`} type="article" published={data.date}>
+  <article class="article" aria-labelledby="article-title">
+    <div class="wrap">
+      <div class="article-layout">
+        {toc.length > 0 && (
+          <aside class="toc-rail" aria-label="Contents">
+            <div class="toc-rail__inner">
+              <p class="toc__label t-label">On this page</p>
+              <Toc items={toc} label="On this page" />
+            </div>
+          </aside>
+        )}
+        <div class="article-main">
+          <ArticleHeader
+            slug={slug}
+            title={data.title}
+            description={data.description}
+            author={{ id: author.id, name: author.data.name }}
+            date={data.date}
+            updated={data.updated}
+            minutes={minutes}
+            topic={topic}
+            coverAlt={data.coverAlt}
+          />
+        </div>
+        <div class="article-main article-body" data-motion="off">
+          {toc.length > 0 && (
+            <details class="toc-details">
+              <summary>On this page</summary>
+              <Toc items={toc} label="On this page, collapsed" />
+            </details>
+          )}
+          <div class="prose">
+            <Content />
+          </div>
+          {data.aiDrafted && <AiNote authorName={author.data.name} />}
+          <AuthorCard author={{ ...author.data, id: author.id }} />
+        </div>
+        {related.length > 0 && (
+          <div class="article-main">
+            <Related topicLabel={topic.label} items={related} />
+          </div>
+        )}
+      </div>
+    </div>
+  </article>
+  <CodeCopy />
+</Base>

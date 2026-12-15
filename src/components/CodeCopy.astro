@@ -1,0 +1,29 @@
+---
+/** The code copy button's script. The buttons are in the HTML, hidden (src/lib/rehype-code-copy.mjs);
+    this shows them only where the clipboard works, so without JS there is no button. No motion: the
+    label changes in place, the accessible name follows it ("Copy code", then "Copied" or "Copy failed"
+    for 2 s), and the result is also announced through one polite live region. */
+---
+<p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+<script is:inline>
+(function () {
+  if (!navigator.clipboard || !window.isSecureContext) return;
+  var status = document.querySelector('[data-copy-status]');
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    var pre = b.closest('.code') && b.closest('.code').querySelector('pre');
+    if (!pre) return;
+    var timer;
+    var say = function (t) {
+      b.textContent = t;
+      b.setAttribute('aria-label', t === 'Copy' ? 'Copy code' : t);
+      if (status) { status.textContent = ''; if (t !== 'Copy') setTimeout(function () { status.textContent = t; }, 50); }
+    };
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(pre.innerText).then(function () { say('Copied'); }, function () { say('Copy failed'); });
+      clearTimeout(timer);
+      timer = setTimeout(function () { say('Copy'); }, 2000);
+    });
+  });
+})();
+</script>

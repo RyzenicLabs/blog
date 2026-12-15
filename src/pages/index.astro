@@ -1,0 +1,216 @@
+---
+/**
+ * Home (spec §5): the dealt collage hero with the newest article as the lead window, the latest articles
+ * as cards, the topics that have articles, one statement (the dealt liquid-type moment) and the
+ * close-word footer. With no published article it shows one empty state and no counts (Task 7).
+ */
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { bodyFacts, countArticles, getPublished, summaries, summarize, topicsOf } from '../lib/articles';
+import { formatDate, isoDay } from '../lib/dates';
+import { TOPICS } from '../topics';
+
+const published = await getPublished();
+const cards = await summaries(published.slice(0, 6));
+const lead = cards[0];
+const leadEntry = published[0];
+const facts = leadEntry ? bodyFacts(leadEntry.body ?? '') : { diagrams: 0, sources: 0 };
+const topics = topicsOf(published);
+const topicTiles = await Promise.all(topics.slice(0, 4).map(async (t) => ({ ...t, newest: await summarize(t.latest) })));
+const moreTopics = topics.slice(4);
+// three or more topics: tiles that fill the row from the left line to the right one (four on span-3, three on
+// span-4). One or two: the topics as a list beside a drawn index of all thirteen, so a lone tile never stands
+// at the left of an empty row and the first article's cover is not shown a third time
+const topicsAsTiles = topics.length >= 3;
+const tileSpan = topicTiles.length >= 4 ? 'span-3' : 'span-4';
+const totalTopics = Object.keys(TOPICS).length;
+const written = new Map(topics.map((t) => [t.id, t.count]));
+// the latest cards in balanced rows: every row fills the twelve columns (one card is the wide card)
+const rowsOf = (n: number): number[] => (n <= 3 ? [n] : n === 4 ? [2, 2] : [3, n - 3]);
+let taken = 0;
+const rows = rowsOf(cards.length).map((n) => cards.slice(taken, (taken += n)));
+const spanFor = (row: unknown[]) => `span-${12 / row.length}`;
+const fact = `${countArticles(published.length)} across ${topics.length} ${topics.length === 1 ? 'topic' : 'topics'}`;
+const primaryHref = lead ? `/articles/${lead.slug}/` : '/about/';
+const primaryLabel = lead ? 'Read the latest article' : 'Read how articles are made';
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+---
+<Base
+  title="RyzenicLabs Engineering: how the systems under everyday engineering work"
+  description="Long-form articles on networking, security, databases and the rest of the stack, each built around one mechanism, a diagram and its sources."
+  landing
+  moment="liquid-type"
+>
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <h1 id="hero-h">The RyzenicLabs engineering blog</h1>
+        <p class="hero__lead">How the systems we build with work underneath: one mechanism an article, drawn as a diagram and checked against its sources.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={primaryHref}>{primaryLabel}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
+          <a class="btn btn--secondary" href="/rss.xml">Subscribe to the RSS feed</a>
+        </div>
+        {lead
+          ? <p class="hero__proof" data-fact>{fact}</p>
+          : <p class="hero__proof" data-empty-state>Every article passes 4 steps before it ships. The first articles are in review, and they appear here and in the RSS feed the day they are approved.</p>}
+      </div>
+      <div class="hero__art span-6 start-7">
+        {/* the dealt effect on its own layer under the window. A phone hides the layer, so the kit never draws
+           it there (it bakes a ground only once it nears the screen) and the frame keeps its CSS lit ground:
+           no WebGL on a phone (Task 8, Lighthouse mobile) */}
+        <div class="hero__ground" data-fx="painterly-landscape" aria-hidden="true"></div>
+        {lead ? (
+          <div class="ly-piece ly-piece--main d-win" data-lead>
+            <div class="d-win__bar" aria-hidden="true"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Latest article</span></div>
+            <div class="lead__body">
+              {/* a phone hides the cover (its frame is short); the source for a phone is an empty pixel, so the
+                 hidden cover is never downloaded there */}
+              <picture class="lead__cover">
+                <source media="(max-width: 639px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+                <img src={`/articles/${lead.slug}/cover.svg`} width="1600" height="900" alt="" fetchpriority="high" decoding="async" />
+              </picture>
+              <p class="lead__topic">{lead.topic.label}</p>
+              <p class="lead__title"><a href={`/articles/${lead.slug}/`}>{lead.title}</a></p>
+              <p class="lead__meta">{lead.author.name}<span aria-hidden="true"> · </span><span class="sr-only">, </span><time datetime={isoDay(lead.date)}>{formatDate(lead.date)}</time><span aria-hidden="true"> · </span><span class="sr-only">, </span>{lead.minutes} min read</p>
+            </div>
+          </div>
+        ) : (
+          <div class="ly-piece ly-piece--main d-win" aria-hidden="true">
+            <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>In review</span></div>
+            <div class="lead__body lead__body--steps">
+              <p class="lead__step"><i>1</i>A topic from a problem met at work</p>
+              <p class="lead__step"><i>2</i>A draft, written with AI</p>
+              <p class="lead__step"><i>3</i>An independent review of every claim</p>
+              <p class="lead__step"><i>4</i>A founder's approval</p>
+            </div>
+          </div>
+        )}
+        {lead && (
+          <div class="ly-piece ly-piece--note d-card" data-ly-steps="700" aria-hidden="true">
+            <p class="d-note__head">Before it shipped</p>
+            {facts.diagrams > 0 && <p class="d-note__line" data-step><i>✓</i><span><b>{plural(facts.diagrams, 'diagram', 'diagrams')}</b> drawn for it</span></p>}
+            {facts.sources > 0 && <p class="d-note__line" data-step><i>✓</i><span><b>{plural(facts.sources, 'source', 'sources')}</b> checked</span></p>}
+            <p class="d-note__line" data-step><i>✓</i><span>Approved by <b>{lead.author.name}</b></span></p>
+          </div>
+        )}
+      </div>
+    </div></div>
+  </section>
+
+  {lead && (
+    <section class={`section bg-mist${rows.length > 1 ? ' g2' : ''}${cards.length === 1 ? ' latest--one' : ''}`} id="latest" aria-labelledby="latest-h">
+      <div class="wrap">
+        {rows.map((row, r) => (
+          <div class="group">
+            {r === 0 && <div class="section-head"><h2 id="latest-h">Latest on the blog. <span class="muted">{cards.length === 1 ? 'The first article, with its diagram and sources.' : 'Newest first, one mechanism each.'}</span></h2></div>}
+            <div class="grid">{row.map((a) => <div class={spanFor(row)}><ArticleCard article={a} wide={row.length === 1} /></div>)}</div>
+            {r === rows.length - 1 && published.length > cards.length && <p class="latest__all"><a class="link" href="/articles/">See all articles</a></p>}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {topics.length > 0 && (
+    <section class="section bg-dots" id="topics" aria-labelledby="topics-h">
+      {topicsAsTiles ? (
+        <div class="wrap">
+          <div class="section-head"><h2 id="topics-h">Topics on the blog. <span class="muted">{topics.length} of {totalTopics} written about so far.</span></h2></div>
+          <div class="grid">
+            {topicTiles.map((t) => (
+              <a class={`tile ${tileSpan}`} href={`/topics/${t.id}/`}>
+                <div class="tile__media"><img src={`/articles/${t.newest.slug}/cover.svg`} width="1600" height="900" alt="" loading="lazy" decoding="async" /></div>
+                <div class="tile__head"><p class="tile__name">{t.label}</p><span class="tile__price">{countArticles(t.count)}</span></div>
+                <p class="tile__facts">Newest: {t.newest.title}</p>
+              </a>
+            ))}
+          </div>
+          {moreTopics.length > 0 && (
+            <p class="topics__more">Also: {moreTopics.map((t, i) => <>{i > 0 && ', '}<a class="link" href={`/topics/${t.id}/`}>{t.label}</a></>)}</p>
+          )}
+        </div>
+      ) : (
+        <div class="wrap grid topics-few">
+          <div class="span-5 topics-few__text">
+            <div class="section-head"><h2 id="topics-h">Topics on the blog. <span class="muted">{topics.length} of {totalTopics} written about so far.</span></h2></div>
+            <ul class="rows topics-few__list">
+              {topics.map((t) => (
+                <li><a class="rows__name link" href={`/topics/${t.id}/`}>{t.label}</a><span class="rows__value">{countArticles(t.count)}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div class="span-6 start-7 lit-frame topics-few__visual">
+            <div class="d-win topics-win" aria-hidden="true">
+              <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>All {totalTopics} topics</span></div>
+              <ul class="topics-win__list">
+                {Object.entries(TOPICS).map(([id, label]) => (
+                  <li class:list={{ 'is-on': written.has(id as keyof typeof TOPICS) }}><span>{label}</span>{written.has(id as keyof typeof TOPICS) ? <em>{countArticles(written.get(id as keyof typeof TOPICS)!)}</em> : <em>Next</em>}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  )}
+
+  <section class="section statement" id="statement" aria-labelledby="statement-h">
+    <div class="wrap">
+      <div class="statement__in" data-moment="liquid-type">
+        <h2 id="statement-h" class="mo-lt__type">Each article answers one question</h2>
+        <p class="t-lead">The topics come from problems the team met while building software. An AI writes the first draft, a separate reviewer checks every claim against its sources, and a founder approves it before it ships.</p>
+        <p><a class="link" href="/about/">Read how an article is made</a></p>
+      </div>
+    </div>
+  </section>
+
+  <div slot="close" class="closing__cta close--word">
+    <div class="section-head--split">
+      <div><h2 id="close-h">{lead ? 'Read the latest article' : 'Follow the RSS feed'}</h2><p class="t-lead">New articles reach the RSS feed the day they ship.</p></div>
+      <a class="btn btn--primary" href={lead ? primaryHref : '/rss.xml'}>{lead ? 'Read the latest article' : 'Subscribe to the RSS feed'}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg></a>
+    </div>
+    <p class="close__word" aria-hidden="true">RyzenicLabs</p>
+  </div>
+</Base>
+
+<style>
+  .latest__all { margin-top: var(--s-6); }
+  .topics-few { align-items: start; }
+  .topics-few__text { display: grid; gap: var(--s-6); align-content: start; }
+  .topics-few__visual { min-height: min(640px, calc(100svh - var(--nav) - 2 * var(--s-8))); }
+  .topics-win { width: min(440px, 100%); }
+  .topics-win__list { list-style: none; margin: 0; padding: 8px 18px 14px; display: grid; }
+  .topics-win__list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid rgb(0 0 0 / .06); font-size: 13px; color: #6b7076; }
+  .topics-win__list li:first-child { border-top: 0; }
+  .topics-win__list li em { font-style: normal; color: #8a8f94; }
+  .topics-win__list li.is-on { color: #16181a; font-weight: 500; }
+  .topics-win__list li.is-on em { color: #17673f; }
+  @media (max-width: 639px) {
+    /* the phone screen holds the list and all 13 topics, centred in it (the kit's .wrap fills the section) */
+    .topics-few { align-content: center; }
+    .topics-few__visual { min-height: 0; }
+    .topics-win__list li { padding: 4px 0; }
+  }
+  /* a phone: the latest four cards keep the section to its two screens; "See all articles" leads to the rest */
+  @media (max-width: 639px) {
+    #latest .group + .group .grid > :nth-child(n + 2) { display: none; }
+    #latest:not(.latest--one) :global(:is(.card__text, .article-card__topic)) { display: none; }
+    /* two phone screens (the ground's own phone rule would let it shrink to its content) */
+    :global(main) > #latest { min-height: 100lvh; }
+    :global(main) > #latest.g2 { min-height: calc(2 * 100lvh); }
+    #latest > .wrap { display: flex; flex-direction: column; justify-content: center; }
+    :global(main) > #topics { min-height: 100svh; }
+  }
+  /* cards side by side: a 2:1 cover window (the 16:9 art keeps its middle) so a row of two fits its screen */
+  #latest :global(.article-card:not(.article-card--wide) .article-card__cover) { aspect-ratio: 2 / 1; overflow: hidden; }
+  .topics__more { margin-top: var(--s-6); color: var(--muted); }
+
+  /* the statement: the dealt liquid-type headline, set large on the page ground (no picture: the kit's
+     exception for a dealt statement moment's section) */
+  .statement { display: grid; align-content: center; }
+  .statement__in { display: grid; gap: var(--s-5); max-width: 980px; }
+  .statement__in h2 { font: var(--display-weight, 500) clamp(44px, 5.6vw, 96px)/1.02 var(--font-display); letter-spacing: var(--display-tracking-xl, -0.04em); text-wrap: balance; }
+  .statement__in .t-lead { max-width: 62ch; }
+
+  .tile__name { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em; }
+</style>

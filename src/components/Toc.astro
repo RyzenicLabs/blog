@@ -1,0 +1,18 @@
+---
+/** The table of contents: the body's h2s and h3s as links. Rendered twice by the article page, as the
+    sticky rail (1200 and up) and as a <details> under it; CSS shows one. */
+import type { TocItem } from '../lib/toc';
+
+interface Props {
+  items: TocItem[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+<nav class="toc" aria-label={label}>
+  <ol>
+    {items.map((h) => (
+      <li class={`toc__h${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+    ))}
+  </ol>
+</nav>

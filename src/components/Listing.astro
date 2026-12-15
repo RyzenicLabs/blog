@@ -1,0 +1,37 @@
+---
+/**
+ * The frame of a list page (all articles, the topics, a topic, an author): a reading page, not a landing
+ * page, so it is a div under main rather than a section (spec §7: the kit's screen rules are for landing
+ * sections). It carries the h1, one line under it and the cards in a 12-column grid.
+ */
+interface Props {
+  title: string;
+  /** a small label over the h1 ("Topic", "Author") */
+  kicker?: string;
+  lead?: string;
+}
+const { title, kicker, lead } = Astro.props;
+---
+<div class="listing">
+  <div class="wrap">
+    <header class="listing__head">
+      {kicker && <p class="t-label listing__kicker">{kicker}</p>}
+      <h1>{title}</h1>
+      {lead && <p class="t-lead">{lead}</p>}
+      <slot name="head" />
+    </header>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .listing { padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9); }
+  .listing__head { display: grid; gap: var(--s-4); max-width: 760px; margin-bottom: var(--s-8); }
+  .listing__head h1 { font: var(--display-weight, 500) clamp(36px, 3.4vw + 20px, 64px)/1.05 var(--font-display); letter-spacing: var(--display-tracking, -0.03em); text-wrap: balance; }
+  .listing__kicker { color: var(--muted); }
+  .listing :global(.listing__grid) { row-gap: var(--s-8); }
+  @media (max-width: 639px) {
+    .listing { padding-top: calc(var(--nav) + var(--s-6)); }
+    .listing__head { margin-bottom: var(--s-6); }
+  }
+</style>

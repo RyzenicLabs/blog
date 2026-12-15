@@ -1,2 +1,14 @@
 .superpowers/
 node_modules/
+dist/
+.astro/
+.taste-skill/chrome-*
+shots/
+.taste-skill/gate-hook-missing.txt
+*.preview.png
+*.preview.card.png
+dist-empty/
+.taste-skill/gate/
+dist-one/
+.lighthouse/
+dist-preview/

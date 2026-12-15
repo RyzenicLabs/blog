@@ -1,0 +1,19 @@
+direction: right
+
+fresh: "CatalogClient\n(new)"
+fresh2: "CatalogClient\n(new)"
+stale: "CatalogClient\nheld by a singleton\nfor 3 min"
+
+factory: "IHttpClientFactory\n\"catalog\" handlers" {
+  active: "active handler\n+ connection pool"
+  expired: "expired handler\n+ connection pool" {style.stroke-dash: 4}
+}
+
+new_ip: "203.0.113.20\n(current DNS)"
+old_ip: "203.0.113.10\n(old DNS)"
+
+fresh -> factory.active
+fresh2 -> factory.active
+stale -> factory.expired
+factory.active -> new_ip
+factory.expired -> old_ip {style.stroke-dash: 4}

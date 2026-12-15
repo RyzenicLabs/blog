@@ -1,0 +1,29 @@
+---
+/** The article's top: topic link, title, description, the by-line (author, date, reading time) and the cover. */
+import { formatDate, isoDay } from '../lib/dates';
+
+interface Props {
+  slug: string;
+  title: string;
+  description: string;
+  author: { id: string; name: string };
+  date: Date;
+  updated?: Date;
+  minutes: number;
+  topic: { id: string; label: string };
+  coverAlt: string;
+}
+const { slug, title, description, author, date, updated, minutes, topic, coverAlt } = Astro.props;
+---
+<header class="article-header">
+  <p class="article-header__topic t-label"><a href={`/topics/${topic.id}/`}>{topic.label}</a></p>
+  <h1 id="article-title">{title}</h1>
+  <p class="article-header__lede t-lead">{description}</p>
+  <p class="article-header__meta t-small">
+    <span>By <a href={`/authors/${author.id}/`}>{author.name}</a></span>
+    <span><time datetime={isoDay(date)}>{formatDate(date)}</time></span>
+    {updated && <span>Updated <time datetime={isoDay(updated)}>{formatDate(updated)}</time></span>}
+    <span>{minutes} min read</span>
+  </p>
+  <img class="article-cover" src={`/articles/${slug}/cover.svg`} width="1600" height="900" alt={coverAlt} fetchpriority="high" decoding="async" />
+</header>

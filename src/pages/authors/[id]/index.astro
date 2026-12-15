@@ -1,0 +1,43 @@
+---
+/** One author: name, role, bio, their links and every published article they wrote, newest first. */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import Listing from '../../../components/Listing.astro';
+import { countArticles, getPublished, summaries, type Article } from '../../../lib/articles';
+
+export const getStaticPaths = (async () => {
+  const published = await getPublished();
+  const authors = await getCollection('authors');
+  // Matched on the entry id (the JSON file name), the id an article's `author` references, never on the
+  // JSON `id` field (scripts/validate-content.mjs requires the two to agree).
+  return authors
+    .map((a) => ({ author: a, articles: published.filter((p) => p.data.author.id === a.id) }))
+    .filter((x) => x.articles.length > 0)
+    .map(({ author, articles }) => ({ params: { id: author.id }, props: { author: { ...author.data, id: author.id }, articles } }));
+}) satisfies GetStaticPaths;
+
+interface Props { author: CollectionEntry<'authors'>['data']; articles: Article[] }
+const { author, articles } = Astro.props;
+const cards = await summaries(articles);
+const links = [
+  author.links?.github && { href: author.links.github, label: 'GitHub' },
+  author.links?.linkedin && { href: author.links.linkedin, label: 'LinkedIn' },
+].filter(Boolean) as { href: string; label: string }[];
+---
+<Base
+  title={`${author.name} · RyzenicLabs Engineering`}
+  description={`${author.name}, ${author.role}. ${author.bio}`.slice(0, 200)}
+>
+  <Listing kicker="Author" title={author.name} lead={author.bio}>
+    <p slot="head" class="author__meta">{author.role}<span aria-hidden="true"> · </span><span class="sr-only">, </span>{countArticles(cards.length)}{links.map((l) => <><span aria-hidden="true"> · </span><a class="link" href={l.href} rel="me">{l.label}</a></>)}</p>
+    <div class="grid listing__grid">
+      {cards.map((a, i) => <div class={cards.length === 1 ? 'span-12' : 'span-4'}><ArticleCard article={a} level="h2" eager={i < 3} wide={cards.length === 1} /></div>)}
+    </div>
+  </Listing>
+</Base>
+
+<style>
+  .author__meta { color: var(--muted); }
+</style>

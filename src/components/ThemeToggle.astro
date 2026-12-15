@@ -1,0 +1,58 @@
+---
+// The one theme control: a toggle button whose pressed state means "dark theme on".
+// The head script in Base.astro applies a stored choice before the first paint; this script
+// keeps aria-pressed true to what shows and stores a click inside try/catch, so the page works
+// when storage throws (private windows, blocked site data).
+---
+<button class="theme-toggle" type="button" aria-pressed="false" aria-label="Dark theme" data-theme-toggle>
+  <svg class="theme-toggle__moon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M14.5 11.2A6 6 0 0 1 6.8 3.5a6 6 0 1 0 7.7 7.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  <svg class="theme-toggle__sun" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.8v1.6M9 14.6v1.6M1.8 9h1.6M14.6 9h1.6M3.9 3.9l1.1 1.1M13 13l1.1 1.1M3.9 14.1 5 13M13 5l1.1-1.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+</button>
+
+<style>
+  /* the menu button's look (system.css .nav__toggle: the secondary button on a 44px tap area) */
+  .theme-toggle {
+    display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+    border-radius: var(--r-btn); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer;
+  }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .theme-toggle svg { grid-area: 1 / 1; }
+  .theme-toggle__sun { display: none; }
+  .theme-toggle[aria-pressed='true'] .theme-toggle__sun { display: block; }
+  .theme-toggle[aria-pressed='true'] .theme-toggle__moon { display: none; }
+</style>
+
+<script>
+  import { isDark, remeasureGrounds, toggleTheme } from '../lib/theme';
+
+  const root = document.documentElement;
+  const query = window.matchMedia('(prefers-color-scheme: dark)');
+  const env = () => ({
+    root,
+    prefersDark: () => query.matches,
+    storage: (() => {
+      try {
+        return window.localStorage;
+      } catch {
+        return undefined;
+      }
+    })(),
+    tasteBackgrounds: (window as { tasteBackgrounds?: { detect?: () => void } }).tasteBackgrounds,
+  });
+  const sync = () => {
+    const dark = isDark(env());
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(dark)));
+  };
+  document.querySelectorAll('[data-theme-toggle]').forEach((button) =>
+    button.addEventListener('click', () => {
+      toggleTheme(env());
+      sync();
+    }),
+  );
+  // the system's scheme changed: with no stored choice the page follows it, so the grounds are measured again
+  query.addEventListener('change', () => {
+    remeasureGrounds(env());
+    sync();
+  });
+  sync();
+</script>

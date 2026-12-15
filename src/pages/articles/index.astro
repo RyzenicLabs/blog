@@ -1,0 +1,23 @@
+---
+/** All articles, newest first (the nav's Articles link). A reading page: Listing, not landing sections. */
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Listing from '../../components/Listing.astro';
+import { countArticles, getPublished, summaries } from '../../lib/articles';
+
+const cards = await summaries(await getPublished());
+---
+<Base
+  title="All articles · RyzenicLabs Engineering"
+  description="Every article on the RyzenicLabs engineering blog, newest first: networking, security, databases and the rest of the stack."
+>
+  <Listing title="All articles" lead={cards.length === 0 ? undefined : cards.length === 1 ? "1 article so far." : `${countArticles(cards.length)}, newest first.`}>
+    {cards.length > 0 ? (
+      <div class="grid listing__grid">
+        {cards.map((a, i) => <div class={cards.length === 1 ? 'span-12' : 'span-4'}><ArticleCard article={a} level="h2" eager={i < 3} wide={cards.length === 1} /></div>)}
+      </div>
+    ) : (
+      <p class="t-lead" data-empty-state>The first articles are in review. They appear here and in the <a class="link" href="/rss.xml">RSS feed</a> the day they are approved.</p>
+    )}
+  </Listing>
+</Base>

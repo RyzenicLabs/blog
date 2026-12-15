@@ -1,0 +1,5 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "dist-empty", "dist-one", "dist-preview", "node_modules", "public", ".taste-skill"]
+}

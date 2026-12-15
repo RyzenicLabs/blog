@@ -1,0 +1,26 @@
+---
+/** Up to two more articles of the same topic. With none it renders nothing, not an empty heading. */
+import { formatDate, isoDay } from '../lib/dates';
+
+interface Props {
+  topicLabel: string;
+  items: { slug: string; title: string; description: string; date: Date; coverAlt: string }[];
+}
+const { topicLabel, items } = Astro.props;
+---
+{items.length > 0 && (
+  <section class="related" aria-labelledby="related-h">
+    <h2 id="related-h">More on {topicLabel}</h2>
+    <ul class="related__list">
+      {items.map((a) => (
+        <li class="related__item">
+          <a href={`/articles/${a.slug}/`}>
+            <img src={`/articles/${a.slug}/cover.svg`} width="1600" height="900" alt={a.coverAlt} loading="lazy" decoding="async" />
+            <span class="related__title">{a.title}</span>
+            <span class="related__meta"><time datetime={isoDay(a.date)}>{formatDate(a.date)}</time></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

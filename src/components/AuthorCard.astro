@@ -1,0 +1,22 @@
+---
+/** The author under the article: name (to their page), role, bio and their links. */
+interface Props {
+  author: { id: string; name: string; role: string; bio: string; links?: { github?: string; linkedin?: string } };
+}
+const { author } = Astro.props;
+const links = [
+  author.links?.github && { href: author.links.github, label: 'GitHub' },
+  author.links?.linkedin && { href: author.links.linkedin, label: 'LinkedIn' },
+].filter(Boolean) as { href: string; label: string }[];
+---
+<aside class="author-card" aria-label="About the author">
+  <p class="author-card__label t-label">Written by</p>
+  <p class="author-card__name"><a href={`/authors/${author.id}/`}>{author.name}</a></p>
+  <p class="author-card__role">{author.role}</p>
+  <p class="author-card__bio">{author.bio}</p>
+  {links.length > 0 && (
+    <p class="author-card__links">
+      {links.map((l) => <a href={l.href} rel="me">{l.label}</a>)}
+    </p>
+  )}
+</aside>

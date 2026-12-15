@@ -1,0 +1,25 @@
+{
+ "palettes": [
+  "stone-blueprint"
+ ],
+ "types": [
+  "red-hat"
+ ],
+ "dealt": [
+  "red-hat",
+  "gabarito",
+  "funnel"
+ ],
+ "moments": [
+  {
+   "id": "pinned-chapters",
+   "at": "2026-12-13T14:05:50.916Z",
+   "seed": "1beb3a2d"
+  },
+  {
+   "id": "liquid-type",
+   "at": "2026-12-13T14:05:50.916Z",
+   "seed": "1beb3a2d"
+  }
+ ]
+}

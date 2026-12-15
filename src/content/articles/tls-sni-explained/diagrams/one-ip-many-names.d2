@@ -1,0 +1,17 @@
+direction: down
+
+client: "Client opening\nhttps://shop.example.com"
+
+server: "One server, one address: 198.51.100.7:443" {
+  label.near: bottom-center
+  sni: "read server_name\nfrom the ClientHello"
+  shop: "certificate for\nshop.example.com"
+  blog: "certificate for\nblog.example.com"
+  default: "default certificate\nor unrecognized_name alert" {style.stroke-dash: 4}
+
+  sni -> shop: "shop.example.com"
+  sni -> blog: "blog.example.com" {style.stroke-dash: 4}
+  sni -> default: "no SNI or\nunknown name" {style.stroke-dash: 4}
+}
+
+client -> server.sni: "ClientHello with\nserver_name = shop.example.com"

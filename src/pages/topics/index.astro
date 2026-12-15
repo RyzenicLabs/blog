@@ -1,0 +1,32 @@
+---
+/** The topics that have articles, the most written first. Topics with no article have no page yet. */
+import Base from '../../layouts/Base.astro';
+import Listing from '../../components/Listing.astro';
+import { countArticles, getPublished, summarize, topicsOf } from '../../lib/articles';
+
+const topics = await Promise.all(topicsOf(await getPublished()).map(async (t) => ({ ...t, newest: await summarize(t.latest) })));
+---
+<Base
+  title="Topics · RyzenicLabs Engineering"
+  description="The topics the RyzenicLabs engineering blog has written about so far, each with its articles, newest first."
+>
+  <Listing title="Topics" lead={topics.length > 0 ? 'Each topic lists its articles, newest first.' : undefined}>
+    {topics.length > 0 ? (
+      <div class="grid listing__grid">
+        {topics.map((t, i) => (
+          <a class="tile span-4" href={`/topics/${t.id}/`}>
+            <div class="tile__media m-zoom" style="--tile-ratio: 16 / 9"><img src={`/articles/${t.newest.slug}/cover.svg`} width="1600" height="900" alt="" loading={i < 3 ? 'eager' : 'lazy'} decoding="async" /></div>
+            <div class="tile__head"><h2>{t.label}</h2><span class="tile__price">{countArticles(t.count)}</span></div>
+            <p class="tile__facts">Newest: {t.newest.title}</p>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="t-lead" data-empty-state>Topics appear here with their first article.</p>
+    )}
+  </Listing>
+</Base>
+
+<style>
+  .tile__head > h2 { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em; }
+</style>

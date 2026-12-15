@@ -1,0 +1,11 @@
+{
+ "page": "dist/about/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "software",
+ "category": "engineering blog",
+ "primary": "Read the latest article",
+ "rounds": 3,
+ "start": "2026-12-13T18:27:33.515Z",
+ "by": "gate.mjs --start"
+}

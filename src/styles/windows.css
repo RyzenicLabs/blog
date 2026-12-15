@@ -1,0 +1,65 @@
+/* The drawn windows on Home and About: the kit's demo window and card (assets/layout/demo.css .d-win,
+   .d-card), restated here because demo.css is a demo file and is never linked. They are pictures of a
+   page, so they stay light in both themes, on the hero's lit sage ground. Imported in Base after the
+   kit's layout.css so these rules come after it. */
+
+/* the lit ground of a hero frame: the page's sage with one soft light (as the kit's collage demo) */
+.hero--collage .hero__art,
+.hero--split .hero__media--lit {
+  background:
+    radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+    var(--ground-bg);
+}
+/* the dealt effect's layer fills the frame under its windows; a phone shows the lit ground above instead */
+.hero__art > .hero__ground { position: absolute; inset: 0; z-index: 0; border-radius: inherit; }
+@media (max-width: 639px) { .hero__art > .hero__ground { display: none; } }
+.hero__proof { font-size: var(--t-small); color: var(--ink); }
+
+/* a drawn window's frame inside a section: the lit sage ground with one soft light */
+.lit-frame { display: grid; place-items: center; border-radius: var(--r-lg); padding: var(--s-7);
+  background: radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%), var(--ground-bg); }
+@media (max-width: 639px) { .lit-frame { padding: var(--s-4); } }
+
+.d-win {
+  background: #fff; color: #16181a; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 24px 60px -28px rgb(0 0 0 / .45); text-align: left; z-index: 1;
+}
+.d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(0 0 0 / .07); font-size: 13px; color: #4d5257; }
+.d-win__dots { display: flex; gap: 6px; }
+.d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dcdfe2; }
+
+.lead__body { display: grid; gap: 10px; padding: 18px var(--ly-cut-room, 18px) 22px 18px; }
+.lead__cover { display: block; aspect-ratio: 2 / 1; border-radius: 8px; overflow: hidden; background: #eef0f2; }
+.lead__cover > img { width: 100%; height: 100%; object-fit: cover; }
+.lead__topic { font-size: 13px; font-weight: 500; color: #1f4fc4; margin: 4px 0 0; }
+.lead__title { font: 500 22px/1.25 var(--font-display); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.lead__title a { color: #16181a; text-decoration: none; }
+.lead__title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lead__title a:focus-visible { outline: 2px solid #1f4fc4; outline-offset: 2px; border-radius: 2px; }
+.lead__meta { font-size: 13px; color: #4d5257; margin: 0; }
+.lead__body--steps { gap: 0; padding-block: 12px 22px; }
+.lead__step { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid rgb(0 0 0 / .06); margin: 0; font-size: 15px; }
+.lead__step:first-child { border-top: 0; }
+.lead__step i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #e8eefb; color: #1b45b0; font-style: normal; font-size: 13px; font-weight: 600; }
+
+.d-card {
+  background: #fff; color: #16181a; border-radius: 12px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); text-align: left;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .07), 0 18px 44px -20px rgb(0 0 0 / .45);
+}
+.hero__art > .ly-piece--main[data-lead] { height: calc(100% - var(--s-8) + var(--ly-cut)); }
+@media (max-width: 1023px) { .hero__art > .ly-piece--main[data-lead] { height: auto; } }
+.hero__art > .ly-piece--note { left: calc(var(--s-8) + var(--s-4)); bottom: var(--s-6); width: 280px; z-index: 2; }
+.d-note__head { font-weight: 600; margin: 0 0 4px; }
+.d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; margin: 0; font-size: 13px; color: #3d4247; border-top: 1px solid rgb(0 0 0 / .06); }
+.d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e7f4ec; color: #17673f; font-style: normal; font-size: 12px; font-weight: 700; }
+.d-note__line i.no { background: #fbe6e3; color: #a3271b; }
+.d-note__line b { font-weight: 500; color: #16181a; }
+/* under 1280 the window is too narrow for the card to sit beside its meta line, so the window stands alone */
+@media (max-width: 1279px) { .hero__art > .ly-piece--note { display: none; } }
+@media (max-width: 639px) {
+  /* a phone's frame is short: the window keeps its words (topic, title, meta) and leaves the cover to the cards */
+  .lead__cover { display: none; }
+  .lead__body { padding: 14px var(--ly-cut-room, 14px) 16px 14px; }
+  .lead__title { font-size: 18px; }
+}

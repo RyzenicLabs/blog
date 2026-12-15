@@ -1,0 +1,35 @@
+---
+/** One topic's articles, newest first. A page exists only for a topic with at least one article. */
+import type { GetStaticPaths } from 'astro';
+import Base from '../../../layouts/Base.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import Listing from '../../../components/Listing.astro';
+import { countArticles, getPublished, summaries, topicsOf, type Article } from '../../../lib/articles';
+
+export const getStaticPaths = (async () => {
+  const published = await getPublished();
+  return topicsOf(published).map((t) => ({
+    params: { topic: t.id },
+    props: { label: t.label, articles: published.filter((a) => a.data.topic === t.id) },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props { label: string; articles: Article[] }
+const { label, articles } = Astro.props;
+const cards = await summaries(articles);
+---
+<Base
+  title={`${label} · RyzenicLabs Engineering`}
+  description={`Articles on ${label.toLowerCase()} from the RyzenicLabs engineering blog, newest first, each built around one mechanism and a diagram.`}
+>
+  <Listing kicker="Topic" title={label} lead={cards.length === 1 ? "1 article so far." : `${countArticles(cards.length)}, newest first.`}>
+    <div class="grid listing__grid">
+      {cards.map((a, i) => <div class={cards.length === 1 ? 'span-12' : 'span-4'}><ArticleCard article={a} level="h2" eager={i < 3} hideTopic wide={cards.length === 1} /></div>)}
+    </div>
+    <p class="listing__foot"><a class="link" href="/topics/">See all topics</a></p>
+  </Listing>
+</Base>
+
+<style>
+  .listing__foot { margin-top: var(--s-8); }
+</style>

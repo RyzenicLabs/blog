@@ -1,0 +1,16 @@
+grid-columns: 3
+horizontal-gap: 90
+vertical-gap: 90
+
+t0: "0 s\nworker A receives it\nlock until 60 s"
+t45: "45 s\nworker A renews\nlock until 105 s"
+t70: "70 s\nworker A crashes\nlock still held"
+t105: "105 s\nlock expires\nmessage visible again"
+next: "~105 s\nworker B receives it\nDeliveryCount 2"
+dlq: "dead-letter queue\nonce DeliveryCount passes\nthe limit (10 by default)" {shape: cylinder}
+
+t0 -> t45: held
+t45 -> t70: held
+t70 -> t105: "35 s locked,\nunprocessed" {style.stroke-dash: 4}
+t105 -> next
+next -> dlq: "fails every time" {style.stroke-dash: 4}
