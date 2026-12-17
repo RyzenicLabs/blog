@@ -1371,3 +1371,11 @@ main > .photo-band--hero:first-child > .photo-band__text { padding-top: calc(var
     --p-line: #3a3933; --p-panel: #efefed;
 }
 :root[data-theme="light"] { color-scheme: light; }
+
+/* The brand mark: the official RyzenicLabs logo (public/brand/, from ryzeniclabs.com) beside the name in the
+   nav and the footer, in place of the kit's dealt .mark (the kit CSS above stays unchanged). It is brand
+   artwork, a PNG kept exactly as published: its cyan-to-violet gradient is exempt from the no-violet rule,
+   which covers the palette tokens, covers and diagrams only (test/tokens.test.ts, tools/cover/check.mjs).
+   It sits on transparency, so it reads the same on the light and the dark ground. */
+.nav__logo img.brand-mark { height: 28px; width: auto; flex: none; }
+@media (max-width: 639px) { .nav__logo img.brand-mark { height: 24px; } }

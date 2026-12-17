@@ -38,7 +38,7 @@ skill updates, because the gate's `kit-edited` check compares them.
 | Close | **close-word** | list | The name set large across the wrap under one line and the main button ends Home calmly without a pitch. |
 | Rhythm | **space** | list | One ground with sections parted by space keeps long reading pages quiet. |
 | Buttons | **solid** | list | One plain filled button for the one main action, with no decoration that competes with the text. |
-| Mark | **dots** | list | Three dots and a square read as nodes in a system, beside the name in the nav, the footer and the favicon. |
+| Mark | **dots**, since replaced by the official RyzenicLabs logo (see Deviations) | list | Three dots and a square read as nodes in a system, beside the name in the nav, the footer and the favicon. |
 | Lit ground | **sage** (`<html data-ground="sage">`) | `node -e "…" "sand\|sky\|sage"` | A soft green behind UI windows sits well next to the warm stone and the blue accent. |
 | Moments | **pinned-chapters** (scroll · section) and **liquid-type** (pointer · hero/statement) | `node <skill>/scripts/moments.mjs pick --page software --count 2 --fits section,statement --history .taste-skill/history.json` (seed `1beb3a2d`) | Pinned chapters can walk through how an article is made (draft, diagram, review) one step at a time. Liquid type can set the blog's promise as a statement that answers the pointer. |
 
@@ -46,6 +46,14 @@ The list deal printed, in order: `nav-mega`, `footer-columns`, `close-word`, `sp
 It came from `node -e "for(const l of process.argv.slice(1)){const o=l.split('|');console.log(o[Math.floor(Math.random()*o.length)])}" "nav-mega|nav-cards|nav-centre" "footer-dark|footer-statement|footer-columns" "close-type|close-word" "dark-band|surface-pairs|space" "solid|pill|tonal|arrow" "wordmark|initial|arc|ring|stack|dots"`.
 
 ### Deviations, each with its reason
+
+- **The official logo, not the dealt mark.** The kit deals a mark only for a client with no logo. RyzenicLabs has
+  one, so the nav, the footer, the favicon and the apple-touch-icon use the official artwork from ryzeniclabs.com
+  (`public/brand/`: `ryzeniclabs-mark.png` as published, `ryzeniclabs-mark-96.png` trimmed of its transparent
+  margin and resized with sharp, and the site's own `favicon-32x32.png` and `apple-touch-icon.png` unchanged).
+  The logo's cyan-to-violet gradient is brand artwork and exempt from the no-violet rule, which governs the
+  palette tokens, covers and diagrams. The kit's `.mark` CSS stays in `system.css` unchanged (never edit the
+  kit copy); no page uses it.
 
 - **Trade word.** `start.mjs deal --trade "engineering blog"` stops with "names no trade", because the
   script reads only a fixed list. `devtool` is the nearest trade on it (the readers are developers), so the deal ran with `--trade devtool`.

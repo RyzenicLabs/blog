@@ -42,6 +42,8 @@ const navTopics =
   Astro.props.navTopics ?? topicsOf(await getPublished()).map((t) => ({ href: `/topics/${t.id}/`, label: t.label }));
 const preview = showDrafts();
 const SITE_NAME = 'RyzenicLabs Engineering';
+// the official RyzenicLabs mark (ryzeniclabs.com), trimmed and resized from public/brand/ryzeniclabs-mark.png
+const BRAND_MARK = '/brand/ryzeniclabs-mark-96.png';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL(ogImage, Astro.site);
 const rss = new URL('/rss.xml', Astro.site);
@@ -80,7 +82,8 @@ const year = new Date().getFullYear();
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image.href} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" sizes="180x180" />
     <meta name="theme-color" content={tokens.light.bg} media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content={tokens.dark.bg} media="(prefers-color-scheme: dark)" />
     <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={rss.href} />
@@ -104,7 +107,8 @@ const year = new Date().getFullYear();
     {/* the deal (kept in the source, not shipped in the page): type: software (site-kind software; page type software)
          deal: hero collage, palette stone-blueprint (first light palette of the devtool deal; soot-pale-lime
          set aside: the site's light default), type red-hat, radius sharp, nav nav-mega, footer footer-columns,
-         close close-word, rhythm space, buttons solid, mark dots, ground sage
+         close close-word, rhythm space, buttons solid, ground sage;
+         mark: the official RyzenicLabs logo (public/brand), in place of the dealt dots
          moments: liquid-type (Home statement)
          Task 7: Home effect painterly-landscape (hero art); grounds Home latest bg-mist, topics bg-dots;
          About hero split, grounds authors bg-halo
@@ -112,7 +116,7 @@ const year = new Date().getFullYear();
     <header class="nav">
       <div class="wrap nav__bar">
         <a class="skip-link" href="#top">Skip to content</a>
-        <a class="nav__logo" href="/"><span class="mark" data-mark="dots" aria-hidden="true"></span>{SITE_NAME}</a>
+        <a class="nav__logo" href="/"><img class="brand-mark" src={BRAND_MARK} width="85" height="96" alt="RyzenicLabs" />{SITE_NAME}</a>
         {preview && <span class="draft-ribbon" data-draft-preview>Draft preview</span>}
         <nav class="nav__links" aria-label="Main">
           {NAV.map((item) =>
@@ -158,7 +162,7 @@ const year = new Date().getFullYear();
         <div class="closing__links">
           <div class="grid">
             <div class="span-4 stack-4">
-              <a class="nav__logo" href="/"><span class="mark" data-mark="dots" aria-hidden="true"></span>{SITE_NAME}</a>
+              <a class="nav__logo" href="/"><img class="brand-mark" src={BRAND_MARK} width="85" height="96" alt="RyzenicLabs" />{SITE_NAME}</a>
               <p class="footer__lede">How the systems under everyday engineering work.</p>
             </div>
             <div class="span-2 start-9 footer__col">

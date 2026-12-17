@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { loadPage } from './helpers';
 
@@ -17,6 +19,29 @@ test('head carries share tags, theme colour, icon and the RSS alternate', () => 
   expect(d.querySelector('link[rel="icon"]')?.getAttribute('href')).toBeTruthy();
   const rss = d.querySelector('link[rel="alternate"][type="application/rss+xml"]');
   expect(rss?.getAttribute('href')).toBe('https://blog.ryzeniclabs.com/rss.xml');
+});
+
+test('the header and the footer show the official RyzenicLabs mark, not the dealt placeholder', () => {
+  for (const route of ['', 'about', 'articles']) {
+    const d = loadPage(route);
+    for (const sel of ['header.nav .nav__logo', 'footer .nav__logo']) {
+      const img = d.querySelector(`${sel} img.brand-mark`);
+      expect(img?.getAttribute('src'), `${route} ${sel}`).toBe('/brand/ryzeniclabs-mark-96.png');
+      expect(img?.getAttribute('alt')).toBe('RyzenicLabs');
+      expect(existsSync(join('dist', img!.getAttribute('src')!))).toBe(true);
+    }
+    expect(d.querySelector('.mark, [data-mark]'), route).toBeNull();
+  }
+});
+
+test('the favicon and the apple-touch-icon are the official brand files', () => {
+  const d = loadPage('');
+  const icon = d.querySelector('link[rel="icon"]');
+  expect(icon?.getAttribute('href')).toBe('/brand/favicon-32x32.png');
+  expect(icon?.getAttribute('type')).toBe('image/png');
+  expect(d.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href')).toBe('/brand/apple-touch-icon.png');
+  for (const f of ['brand/favicon-32x32.png', 'brand/apple-touch-icon.png']) expect(existsSync(join('dist', f)), f).toBe(true);
+  expect(existsSync('dist/favicon.svg')).toBe(false);
 });
 
 test('the skip link is the first focusable element and lands on main', () => {

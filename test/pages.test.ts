@@ -148,6 +148,12 @@ describe('about', () => {
   test('lists authors with published articles', () => {
     expect(d.querySelector('main a[href="/authors/akhila/"]')).not.toBeNull();
   });
+  test("an author's tile shows their initials, never an article cover as their picture", () => {
+    const tile = d.querySelector('#authors a[href="/authors/akhila/"]');
+    expect(tile?.querySelector('[data-author-initials]')?.textContent).toBe('AA');
+    expect(tile?.querySelector('img')).toBeNull();
+    expect(d.querySelector('#authors img[src*="cover"]')).toBeNull();
+  });
   test('no contact call to action', () => {
     expect(d.documentElement.outerHTML).not.toMatch(/mailto:|hire us|contact us|get in touch/i);
   });
