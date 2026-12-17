@@ -8,7 +8,6 @@ import { extractToc } from '../src/lib/toc';
 import { loadPage } from './helpers';
 
 const SITE = 'https://blog.ryzeniclabs.com';
-const AI_NOTE = 'Researched and drafted with AI, then reviewed and approved by Akhila Abesinghe.';
 const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 describe('readingTime', () => {
@@ -96,8 +95,9 @@ describe('article page (fixture valid)', () => {
     expect(cover?.getAttribute('alt')).toBe('A diagram of a flow');
   });
 
-  test('the AI note is the exact copy with the author name', () => {
-    expect(text(d.querySelector('.ai-note'))).toBe(AI_NOTE);
+  test('no AI note under the article, even when aiDrafted is true', () => {
+    expect(d.querySelector('.ai-note')).toBeNull();
+    expect(d.documentElement.outerHTML).not.toContain('drafted with AI');
   });
 
   test('diagrams: numeric size, absolute src under the article, served byte-identical', () => {

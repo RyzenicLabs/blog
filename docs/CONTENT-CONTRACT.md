@@ -24,7 +24,7 @@ Validated at build time (`src/schema.ts`). A failed check fails the build.
 | `tags` | string[] | 0-6, each `^[a-z0-9-]+$` |
 | `coverAlt` | string | required, at most 160 chars |
 | `coverMotif` | string? | one of `flow, layers, network, handshake, queue, tree, grid` (`src/motifs.ts`); hint for the fallback cover |
-| `aiDrafted` | boolean | defaults to `true`; shows the AI note |
+| `aiDrafted` | boolean | defaults to `true`; recorded in front matter only, never shown on the page |
 | `draft` | boolean | defaults to `false`; drafts never build in production |
 
 Topics: networking, security, databases, distributed-systems, api-design, frontend, mobile, testing, devops, operating-systems, software-design, ai-engineering, developer-tooling.

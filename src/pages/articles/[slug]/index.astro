@@ -6,7 +6,6 @@
  */
 import type { GetStaticPaths } from 'astro';
 import { getEntry, render, type CollectionEntry } from 'astro:content';
-import AiNote from '../../../components/AiNote.astro';
 import ArticleHeader from '../../../components/ArticleHeader.astro';
 import AuthorCard from '../../../components/AuthorCard.astro';
 import CodeCopy from '../../../components/CodeCopy.astro';
@@ -82,7 +81,6 @@ const related = relatedArticles(all, entry).map((e) => ({
           <div class="prose">
             <Content />
           </div>
-          {data.aiDrafted && <AiNote authorName={author.data.name} />}
           <AuthorCard author={{ ...author.data, id: author.id }} />
         </div>
         {related.length > 0 && (

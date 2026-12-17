@@ -137,11 +137,6 @@
 :root[data-theme="dark"] .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; font-style: var(--shiki-dark-font-style) !important; }
 
 /* ---------------------------------------------------------------- after the body */
-.ai-note {
-  max-width: var(--measure); margin: var(--s-8) auto 0; padding: var(--s-4) var(--s-5);
-  border: 1px solid var(--line); border-left: 2px solid var(--accent); border-radius: var(--r-sm);
-  color: var(--ink); font-size: var(--t-small);
-}
 .author-card {
   max-width: var(--measure); margin: var(--s-6) auto 0; padding: var(--s-5); display: grid; gap: var(--s-2);
   background: var(--surface); border-radius: var(--r-md);

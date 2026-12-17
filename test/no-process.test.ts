@@ -2,8 +2,7 @@
 // describe how articles are produced (topics harvested, AI drafting, the reviewer, approval, "N steps",
 // "in review", editorial rules) or show the internal topic roadmap ("N of 13 written about so far", "Next").
 // The whole built HTML is checked, so <title>, meta and OG descriptions, alt text and aria labels count too.
-// The per-article AI note (src/components/AiNote.astro) is kept by owner decision, so article pages are
-// left out here.
+// Owner decision (2026-12-17): the per-article AI note is removed too, so article pages are checked as well.
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { loadPage } from './helpers';
@@ -29,7 +28,7 @@ const PROCESS = [
 const html = (route: string) => readFileSync(`dist/${route ? `${route}/` : ''}index.html`, 'utf8');
 
 describe('no production process on reader-facing pages', () => {
-  for (const route of ['', 'about', 'articles', 'topics', 'topics/networking', 'authors/akhila']) {
+  for (const route of ['', 'about', 'articles', 'topics', 'topics/networking', 'authors/akhila', 'articles/valid', 'articles/with-cover']) {
     test(`/${route} names no step of how articles are made`, () => {
       const page = html(route);
       for (const re of PROCESS) expect(page, `${route} ${re}`).not.toMatch(re);
