@@ -169,6 +169,16 @@ describe('rss', () => {
     expect(items.length).toBe(published.length);
   });
 
+  test('the channel links to itself (atom:link rel=self), as the W3C feed validator asks', () => {
+    expect(xml).toContain('xmlns:atom="http://www.w3.org/2005/Atom"');
+    expect(xml).toMatch(/<atom:link href="https:\/\/blog\.ryzeniclabs\.com\/rss\.xml" rel="self" type="application\/rss\+xml"\s*\/>/);
+  });
+
+  test('item content carries no style attributes (feed readers strip them; the validator warns)', () => {
+    expect(xml).toMatch(/<content:encoded>/);
+    expect(xml).not.toMatch(/\sstyle=(?:&quot;|")/);
+  });
+
   test('every link is absolute and the items are newest first', () => {
     const links = items.map((i) => text(i.querySelector('link')));
     expect(links).toEqual(published.map((f) => `${SITE}/articles/${f.slug}/`));

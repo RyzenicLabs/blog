@@ -10,11 +10,13 @@ const escapeXml = (s: string): string =>
 /**
  * An article's rendered HTML made fit for a feed reader: the code copy buttons are taken out (no script
  * runs there), and every root path and in-page anchor becomes an absolute URL on the site, so images
- * and links work away from it. The cover goes first, as an absolute <img>.
+ * and links work away from it. Inline style attributes (the code highlighter's colours) are dropped: feed
+ * readers strip them anyway and the W3C validator warns about them. The cover goes first, as an absolute <img>.
  */
 function feedHtml(html: string, site: string, articleUrl: string, cover: { src: string; alt: string }): string {
   const body = html
     .replace(/<button\b[^>]*>[\s\S]*?<\/button>/g, '')
+    .replace(/\sstyle="[^"]*"/g, '')
     .replace(/\s(href|src)="\/(?!\/)/g, ` $1="${site}/`)
     .replace(/\shref="#/g, ` href="${articleUrl}#`);
   return `<p><img src="${cover.src}" alt="${escapeXml(cover.alt)}" width="1600" height="900"></p>\n${body}`;
@@ -45,8 +47,8 @@ export async function GET(context: APIContext) {
     description: 'Long-form articles on how the systems under everyday engineering work, each with a diagram and its sources.',
     site,
     items,
-    xmlns: { dc: 'http://purl.org/dc/elements/1.1/' },
-    customData: '<language>en-gb</language>',
+    xmlns: { dc: 'http://purl.org/dc/elements/1.1/', atom: 'http://www.w3.org/2005/Atom' },
+    customData: `<language>en-gb</language><atom:link href="${site}/rss.xml" rel="self" type="application/rss+xml"/>`,
     trailingSlash: true,
   });
 }
