@@ -55,6 +55,32 @@ as the preview Home's (render-blocking CSS, the kit's unminified JS and CSS).
 One-load runs taken while another Chrome was busy on the same machine scored 87 and 89 (Lighthouse's
 `benchmarkIndex` fell from about 2,000 to 800 to 900). That is why the script takes the median of 3 loads.
 
+## Live results (2026-12-17, https://blog.ryzeniclabs.com, Lighthouse 12, mobile, median of 3)
+
+`node scripts/lighthouse.mjs --url https://blog.ryzeniclabs.com --pages /,/articles/peek-lock-message-processing/,/about/`
+after the three articles were published, the process copy removed and the official logo applied.
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| `/` | **99** | 100 | 100 | 100 |
+| `/articles/peek-lock-message-processing/` | **100** | 100 | 100 | 100 |
+| `/about/` | **100** (99, 100, 100) | 100 | 100 | 100 |
+
+Informational audits left: GitHub Pages' 10-minute cache lifetime on static assets (not configurable on
+Pages), render-blocking CSS (about 150 to 240 ms), the kit's unminified JS and CSS, and PNG covers that WebP
+would make about 9 KiB smaller.
+
+### Feed (W3C Feed Validation Service, 2026-12-17)
+
+`https://blog.ryzeniclabs.com/rss.xml` is valid RSS 2.0. The first check gave two warnings, both fixed:
+
+- Missing `atom:link rel="self"`: the channel now links to its own URL.
+- "style attribute contains potentially dangerous content": the code highlighter's inline colours are
+  dropped from item content (feed readers strip them anyway). The site itself keeps its highlighting.
+
+`test/pages.test.ts` (rss) pins both. Validate with `https://validator.w3.org/feed/check.cgi?url=https%3A%2F%2Fblog.ryzeniclabs.com%2Frss.xml`;
+GitHub Pages caches the feed for 10 minutes after a deploy.
+
 ### What was fixed
 
 - **Home Performance 60 → 97.** Total Blocking Time was 3,250 ms, and 4.8 s of the 6 s of script time was
