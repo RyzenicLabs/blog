@@ -68,6 +68,13 @@ describe('home', () => {
     expect(text(d.querySelector('.hero [data-fact]'))).toBe(`${published.length} articles across ${topicCount.size} topics`);
   });
 
+  test('the hero note lists the lead article\'s first sections', () => {
+    const note = d.querySelector('.hero [data-in-article]');
+    expect(note).not.toBeNull();
+    expect(note?.querySelectorAll('[data-step]').length).toBeGreaterThan(0);
+    expect(text(note)).not.toMatch(/Sources/);
+  });
+
   test('topics link to topic pages that exist', () => {
     const links = [...d.querySelectorAll('#topics a[href^="/topics/"]')].map((a) => a.getAttribute('href') ?? '');
     expect(new Set(links)).toEqual(new Set([...topicCount.keys()].map((t) => `/topics/${t}/`)));
@@ -128,12 +135,15 @@ describe('archive', () => {
 
 describe('about', () => {
   const d = loadPage('about');
-  test('says how an article is made and what is never written about', () => {
+  test('says what the blog is, what it covers and how to follow it', () => {
     const body = text(d.querySelector('main'));
-    expect(body).toMatch(/harvest/i);
-    expect(body).toMatch(/review/i);
-    expect(body).toMatch(/approv/i);
-    expect(body).toMatch(/client/i);
+    expect(body).toMatch(/RyzenicLabs engineering team/);
+    expect(text(d.querySelector('#covers'))).toContain('networking, security, databases');
+    for (const id of topicCount.keys()) expect(d.querySelector(`#covers a[href="/topics/${id}/"]`), id).not.toBeNull();
+    expect(d.querySelector('a[href="/rss.xml"]')).not.toBeNull();
+  });
+  test('the hero picture is the latest article', () => {
+    expect(d.querySelector(`[data-about-latest] a[href="/articles/${published[0].slug}/"]`)).not.toBeNull();
   });
   test('lists authors with published articles', () => {
     expect(d.querySelector('main a[href="/authors/akhila/"]')).not.toBeNull();

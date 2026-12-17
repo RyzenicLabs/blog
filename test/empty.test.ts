@@ -41,6 +41,13 @@ describe('no published articles', () => {
     expect(text(d.body)).not.toMatch(/\b0 articles\b/);
   });
 
+  test('the empty states name no process (owner request)', () => {
+    for (const route of ['', 'about', 'articles', 'topics']) {
+      const html = readFileSync(join(OUT, route, 'index.html'), 'utf8');
+      expect(html, route).not.toMatch(/in review|harvest|reviewer|approved by|approval|4 steps|written about so far|a draft|a founder|founders/i);
+    }
+  });
+
   test('the topic index and the archive say so too', () => {
     for (const route of ['topics', 'articles']) {
       const d = page(route);

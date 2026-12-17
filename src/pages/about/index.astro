@@ -1,125 +1,73 @@
 ---
 /**
- * About (spec §5): what the blog is, who writes it (authors with published articles), how an article is
- * made (the dealt pinned-chapters moment, four steps) and what is never written about. No pitch and no
- * contact call to action (owner intent). The hero is the dealt split (DESIGN-DEAL.md).
+ * About (spec §5): what the blog is, who writes it (authors with published articles), what it covers and
+ * how to follow it. No pitch and no contact call to action (owner intent). The hero is the dealt split
+ * (DESIGN-DEAL.md): its picture is the latest article as a window.
  */
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { countArticles, getPublished, summaries } from '../../lib/articles';
+import TopicCovers from '../../components/TopicCovers.astro';
+import { countArticles, getPublished, summaries, summarize, topicsOf } from '../../lib/articles';
+import { formatDate, isoDay } from '../../lib/dates';
 import { slugOf } from '../../covers/entry';
+import { TOPICS } from '../../topics';
 
 const published = await getPublished();
 const latest = (await summaries(published.slice(0, 1)))[0];
+const topics = topicsOf(published);
+const topicCovers = await Promise.all(topics.slice(0, 2).map(async (t) => ({ label: t.label, newest: await summarize(t.latest) })));
+// the areas in a sentence: "networking, security, … AI engineering and developer tooling" (acronyms and
+// DevOps keep their capitals)
+const inSentence = (l: string) => (/^[A-Z][a-z]*[A-Z]|^[A-Z]{2}/.test(l) ? l : l[0].toLowerCase() + l.slice(1));
+const areas = Object.values(TOPICS).map(inSentence);
+const areaList = `${areas.slice(0, -1).join(', ')} and ${areas[areas.length - 1]}`;
 const authors = (await getCollection('authors'))
   // matched on the entry id (the JSON file name), the id an article's `author` references
   .map((a) => ({ ...a.data, id: a.id, articles: published.filter((p) => p.data.author.id === a.id) }))
   .filter((a) => a.articles.length > 0)
   .sort((a, b) => b.articles.length - a.articles.length || a.name.localeCompare(b.name));
-const approver = authors[0]?.name ?? 'a RyzenicLabs founder';
 const primaryHref = latest ? `/articles/${latest.slug}/` : '/rss.xml';
 const primaryLabel = latest ? 'Read the latest article' : 'Subscribe to the RSS feed';
 const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8" /><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" /></svg>';
 ---
 <Base
   title="About the RyzenicLabs engineering blog"
-  description="What the RyzenicLabs engineering blog covers, who writes it, how each article is drafted, reviewed and approved, and what it never covers."
+  description="What the RyzenicLabs engineering blog is, who writes it, the topics it covers and how to follow it."
   landing
-  moment="pinned-chapters"
 >
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
         <h1 id="hero-h">About the RyzenicLabs engineering blog</h1>
-        <p class="hero__lead">Each article takes one mechanism under everyday software, such as a TLS handshake or a message lock, and explains it with a diagram and the sources it rests on.</p>
-        <div class="btn-row"><a class="btn btn--primary" href={primaryHref}>{primaryLabel}<Fragment set:html={arrow} /></a></div>
-        <p class="hero__proof">Written by the RyzenicLabs founders. Every article passes 4 steps before it ships.</p>
+        <p class="hero__lead">The RyzenicLabs engineering team writes here about how the systems we work with work underneath. Each article takes one mechanism, such as a TLS handshake or a message lock, and explains it with diagrams and the sources behind it.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={primaryHref}>{primaryLabel}<Fragment set:html={arrow} /></a>
+          {latest && <a class="btn btn--secondary" href="/rss.xml">Subscribe to the RSS feed</a>}
+        </div>
+        <p class="hero__proof">Written by the RyzenicLabs engineering team.</p>
       </div>
       <div class="hero__media hero__media--lit about-visual span-6 start-7">
-        <div class="d-win about-visual__win" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Review before approval</span></div>
-          <div class="about-visual__body">
-            <p class="d-note__line"><i>✓</i><span>Every claim has a <b>source</b> listed</span></p>
-            <p class="d-note__line"><i>✓</i><span>The <b>diagram</b> matches the text</span></p>
-            <p class="d-note__line"><i>✓</i><span>The <b>code</b> runs as shown</span></p>
-            <p class="d-note__line"><i class="no">✕</i><span>No <b>client</b> or project names</span></p>
-            <p class="d-note__line"><i class="no">✕</i><span>No <b>pitch</b> for our services</span></p>
+        {latest ? (
+          <div class="d-win about-visual__win" data-about-latest>
+            <div class="d-win__bar" aria-hidden="true"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Latest article</span></div>
+            <div class="lead__body">
+              <span class="lead__cover"><img src={`/articles/${latest.slug}/cover.svg`} width="1600" height="900" alt="" decoding="async" /></span>
+              <p class="lead__topic">{latest.topic.label}</p>
+              <p class="lead__title"><a href={`/articles/${latest.slug}/`}>{latest.title}</a></p>
+              <p class="lead__meta">{latest.author.name}<span aria-hidden="true"> · </span><span class="sr-only">, </span><time datetime={isoDay(latest.date)}>{formatDate(latest.date)}</time></p>
+            </div>
           </div>
-        </div>
-        <div class="ly-float d-card about-visual__float">
-          <p class="ly-float__title">The note under every article</p>
-          <p class="about-visual__note">Researched and drafted with AI, then reviewed and approved by {approver}.</p>
-        </div>
+        ) : (
+          <div class="d-win about-visual__win" aria-hidden="true">
+            <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>RyzenicLabs Engineering</span></div>
+            <div class="lead__body">
+              <p class="lead__title">The first articles are on their way</p>
+              <p class="lead__meta">New articles appear on the blog and in the RSS feed.</p>
+            </div>
+          </div>
+        )}
       </div>
     </div></div>
-  </section>
-
-  <section class="section bg-dusk" id="how" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="how-h">
-    <div class="wrap mo-pc__grid">
-      <div class="mo-pc__text">
-        <h2 id="how-h">How it works: from a topic to an article</h2>
-        <ol class="mo-pc__steps">
-          <li class="mo-pc__step">
-            <h3>Step 1: a topic is harvested</h3>
-            <p>Topics come from problems the team met while building software: a timeout nobody could explain, a queue that ran a message twice.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit">
-              <div class="d-win how-win" aria-hidden="true">
-                <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Topics</span></div>
-                <div class="how-win__body">
-                  <p class="how-row"><span>How one IP address serves many HTTPS sites</span><em>Networking</em></p>
-                  <p class="how-row"><span>Why a shared HTTP client outlives its sockets</span><em>Networking</em></p>
-                  <p class="how-row"><span>What a message lock protects, and for how long</span><em>Distributed systems</em></p>
-                </div>
-              </div>
-            </figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Step 2: an AI writes the draft</h3>
-            <p>The draft explains one mechanism from first principles, with a diagram for each moving part and a list of its sources.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit">
-              <div class="d-win how-win" aria-hidden="true">
-                <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Draft</span></div>
-                <div class="how-win__body">
-                  <p class="how-h">The client names the site before the certificate</p>
-                  <p class="how-line"></p><p class="how-line how-line--short"></p>
-                  <div class="how-diagram"><span>Client</span><i></i><span>Server</span></div>
-                  <p class="how-line"></p>
-                </div>
-              </div>
-            </figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Step 3: a separate reviewer checks it</h3>
-            <p>A second, independent pass reads every claim against its sources and flags anything the draft cannot back up.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit">
-              <div class="d-win how-win" aria-hidden="true">
-                <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Review</span></div>
-                <div class="how-win__body">
-                  <p class="d-note__line"><i>✓</i>Handshake order matches RFC 8446</p>
-                  <p class="d-note__line"><i>✓</i>Diagram labels match the text</p>
-                  <p class="d-note__line"><i class="no">!</i>Claim in paragraph 6 needs a source</p>
-                </div>
-              </div>
-            </figure>
-          </li>
-          <li class="mo-pc__step">
-            <h3>Step 4: a founder approves it</h3>
-            <p>Nothing ships until a founder has read it end to end. The article then names who approved it, under the text.</p>
-            <figure class="mo-pc__visual mo-pc__visual--lit">
-              <div class="d-win how-win" aria-hidden="true">
-                <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>Approval</span></div>
-                <div class="how-win__body">
-                  <p class="how-h">Ready to publish</p>
-                  <p class="d-note__line"><i>✓</i><span>Approved by <b>{approver}</b></span></p>
-                  <p class="how-btn">Publish</p>
-                </div>
-              </div>
-            </figure>
-          </li>
-        </ol>
-      </div>
-      <div class="mo-pc__visuals frame"></div>
-    </div>
   </section>
 
   <section class="section bg-halo" id="authors" aria-labelledby="authors-h">
@@ -142,95 +90,50 @@ const arrow = '<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path
     </div>
   </section>
 
-  <section class="section" id="rules" aria-labelledby="rules-h">
-    <div class="wrap grid">
-      <div class="span-6 rules__text">
-        <div class="section-head"><h2 id="rules-h">Rules for every article on the blog</h2></div>
-        <ul class="rows rows--spec">
-          <li><span class="rows__name">Client work</span><p>Never written about. No client, project or customer is named or described.</p></li>
-          <li><span class="rows__name">No pitches</span><p>Articles teach how something works. They never sell our services.</p></li>
-          <li><span class="rows__name">AI drafting</span><p>Stated under every article it applies to, with the founder who approved it.</p></li>
-          <li><span class="rows__name">Sources</span><p>Listed at the end of every article, so each claim can be checked.</p></li>
-        </ul>
+  <section class="section" id="covers" aria-labelledby="covers-h">
+    <div class="wrap grid covers">
+      <div class="span-5 covers__text">
+        <div class="section-head"><h2 id="covers-h">What the blog covers</h2></div>
+        <p class="t-lead">The systems under everyday software: {areaList}.</p>
+        {topics.length > 0 && (
+          <ul class="rows">
+            {topics.map((t) => (
+              <li><a class="rows__name link" href={`/topics/${t.id}/`}>{t.label}</a><span class="rows__value">{countArticles(t.count)}</span></li>
+            ))}
+          </ul>
+        )}
       </div>
-      <div class="frame rules__visual span-6 start-7">
-        <div class="d-win rules__win" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span>The end of every article</span></div>
-          <div class="how-win__body">
-            <p class="how-h">Sources</p>
-            <p class="how-row"><span>1. RFC 8446: TLS 1.3</span><em>IETF</em></p>
-            <p class="how-row"><span>2. RFC 6066: TLS extensions</span><em>IETF</em></p>
-            <p class="how-row"><span>3. HttpClient guidelines</span><em>Microsoft Learn</em></p>
-            <p class="rules__note">Researched and drafted with AI, then reviewed and approved by {approver}.</p>
-          </div>
+      {topicCovers.length > 0 && (
+        <div class="lit-frame covers__visual span-6 start-7">
+          <TopicCovers items={topicCovers} />
         </div>
-      </div>
+      )}
     </div>
   </section>
 
   <div slot="close" class="closing__cta close--word">
     <div class="section-head--split">
-      <div><h2 id="close-h">{latest ? 'Read the latest article' : 'Follow the RSS feed'}</h2><p class="t-lead">New articles reach the RSS feed the day they ship.</p></div>
-      <a class="btn btn--primary" href={primaryHref}>{primaryLabel}<Fragment set:html={arrow} /></a>
+      <div><h2 id="close-h">Follow the blog</h2><p class="t-lead">New articles reach the RSS feed the day they are published.</p></div>
+      <a class="btn btn--primary" href="/rss.xml">Subscribe to the RSS feed<Fragment set:html={arrow} /></a>
     </div>
     <p class="close__word" aria-hidden="true">RyzenicLabs</p>
   </div>
 </Base>
 
 <style>
-  /* page CSS: the split hero's picture is a drawn review window on the lit ground, with the AI note as
-     the dealt float card over its lower left */
+  /* page CSS: the split hero's picture is the latest article as a window on the lit ground */
   .about-visual { display: grid; place-items: center; padding: var(--s-8) var(--s-7); }
   .about-visual__win { width: min(460px, 100%); }
-  .about-visual__body { padding: 10px 18px 16px; }
-  .about-visual__float { max-width: 300px; }
-  .about-visual__note { font-size: 13px; color: #3d4247; margin: 4px 0 0; }
-  .ly-float.d-card .ly-float__title { color: #16181a; }
 
-  /* live pinned chapters (from 1024px, motion allowed): the section's own centring and top padding would set
-     the sticky stage half a screen down, so a visitor entering it saw a screen of empty ground and the hold
-     was halved. Live, the stage starts at the section's top (the kit's own live rule asks for no padding). */
-  :global(main > section#how.is-live) { align-content: start; padding-block: 0; }
-  .how-win { width: min(440px, 100%); }
-  .how-win__body { display: grid; gap: 8px; padding: 14px 18px 18px; }
-  .how-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid rgb(0 0 0 / .06); margin: 0; font-size: 13px; }
-  .how-row:first-child { border-top: 0; }
-  .how-row em { font-style: normal; color: #4d5257; white-space: nowrap; }
-  .how-h { font: 600 15px/1.3 var(--font-text); margin: 0; }
-  .how-line { height: 8px; border-radius: 4px; background: #e6e8eb; margin: 0; }
-  .how-line--short { width: 62%; }
-  .how-diagram { display: flex; align-items: center; gap: 8px; padding: 12px; border-radius: 8px; background: #f2f4f6; font-size: 13px; }
-  .how-diagram span { padding: 6px 10px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .08); }
-  .how-diagram i { flex: 1; height: 2px; background: #1f4fc4; position: relative; }
-  .how-diagram i::after { content: ""; position: absolute; right: -1px; top: -4px; border: 5px solid transparent; border-left-color: #1f4fc4; border-right: 0; }
-  .how-btn { justify-self: start; margin: 6px 0 0; padding: 6px 12px; border-radius: 6px; background: #16181a; color: #fff; font-size: 13px; font-weight: 500; }
-
-  /* the windows' words are dark on white in both themes: the moment's step rule (p in the ink) is overruled */
-  .d-win :is(p, span, em) { color: #16181a; }
-  .d-win .how-row em { color: #4d5257; }
-  .d-win .d-note__line { color: #3d4247; }
-
-  /* the static rows (a narrow or short screen, reduced motion): each drawn window on a lit ground at most
-     30svh tall, as the kit's photographs are, so the four steps keep the section to its two screens */
-  #how:not(.is-live) .mo-pc__visual--lit { aspect-ratio: auto; height: 30svh; min-height: 220px; padding: var(--s-4); }
-  #how:not(.is-live) .how-win { zoom: .86; }
-  @media (min-width: 640px) { :global(main) > #how:not(.is-live) { min-height: 200svh; } }
-
-  .rules__text { display: grid; gap: var(--s-6); align-content: start; }
-  .rules__visual { display: grid; place-items: center; min-height: 420px; border-radius: var(--r-lg); padding: var(--s-7);
-    background: radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%), var(--ground-bg); }
-  .rules__win { width: min(460px, 100%); }
-  .rules__note { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: #f2f4f6; font-size: 13px; color: #3d4247; }
+  .covers { align-items: start; }
+  .covers__text { display: grid; gap: var(--s-6); align-content: start; }
+  .covers__visual { min-height: min(640px, calc(100svh - var(--nav) - 2 * var(--s-8))); }
 
   @media (max-width: 639px) {
     .about-visual { padding: var(--s-5) var(--s-4); }
-    .about-visual__float { display: none; }
-    /* the four steps' windows at 160px on a phone keep the section within its two screens */
-    #how:not(.is-live) .mo-pc__visual--lit { height: 160px; min-height: 0; padding: var(--s-2); overflow: hidden; }
-    #how:not(.is-live) .how-win { zoom: .62; }
     /* one author's tile is shorter than a phone screen; the section keeps its one screen (SR-2) */
     :global(main) > #authors { min-height: 100svh; }
     :global(main) > #authors > .wrap { display: grid; align-content: center; }
-    .rules__visual { min-height: 0; padding: var(--s-4); }
+    .covers__visual { min-height: 0; }
   }
 </style>

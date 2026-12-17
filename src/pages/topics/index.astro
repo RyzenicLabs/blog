@@ -8,7 +8,7 @@ const topics = await Promise.all(topicsOf(await getPublished()).map(async (t) =>
 ---
 <Base
   title="Topics · RyzenicLabs Engineering"
-  description="The topics the RyzenicLabs engineering blog has written about so far, each with its articles, newest first."
+  description="The topics on the RyzenicLabs engineering blog, each with its articles, newest first."
 >
   <Listing title="Topics" lead={topics.length > 0 ? 'Each topic lists its articles, newest first.' : undefined}>
     {topics.length > 0 ? (

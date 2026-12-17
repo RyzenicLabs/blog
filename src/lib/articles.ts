@@ -74,6 +74,14 @@ export function topicsOf(articles: Article[]): TopicSummary[] {
 /** "1 article", "5 articles". */
 export const countArticles = (n: number): string => `${n} ${n === 1 ? 'article' : 'articles'}`;
 
+/** The article's first `n` section headings (its `## ` lines, Sources left out), as plain text. */
+export function bodyHeadings(markdown: string, n = 3): string[] {
+  return [...markdown.matchAll(/^##\s+(.+?)\s*$/gm)]
+    .map((m) => m[1].replace(/[`*_]/g, '').trim())
+    .filter((h) => h && !/^sources$/i.test(h))
+    .slice(0, n);
+}
+
 /** The diagrams an article's body shows and the sources it lists under its final "## Sources". */
 export function bodyFacts(markdown: string): { diagrams: number; sources: number } {
   const diagrams = new Set([...markdown.matchAll(/!\[[^\]]*\]\(\.\/diagrams\/([^)\s]+)\)/g)].map((m) => m[1])).size;

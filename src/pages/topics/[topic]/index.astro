@@ -22,7 +22,7 @@ const cards = await summaries(articles);
   title={`${label} · RyzenicLabs Engineering`}
   description={`Articles on ${label.toLowerCase()} from the RyzenicLabs engineering blog, newest first, each built around one mechanism and a diagram.`}
 >
-  <Listing kicker="Topic" title={label} lead={cards.length === 1 ? "1 article so far." : `${countArticles(cards.length)}, newest first.`}>
+  <Listing kicker="Topic" title={label} lead={cards.length === 1 ? "1 article." : `${countArticles(cards.length)}, newest first.`}>
     <div class="grid listing__grid">
       {cards.map((a, i) => <div class={cards.length === 1 ? 'span-12' : 'span-4'}><ArticleCard article={a} level="h2" eager={i < 3} hideTopic wide={cards.length === 1} /></div>)}
     </div>

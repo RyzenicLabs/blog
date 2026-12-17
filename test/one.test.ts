@@ -33,12 +33,17 @@ describe('one published article', () => {
     expect(d.querySelector('#latest .span-12')).not.toBeNull();
   });
 
-  test('home: the one topic is listed beside the index of all topics, not as a lone tile', () => {
+  test('home: the one topic is listed beside its newest article\'s cover, not as a lone tile', () => {
     const d = page('');
     expect(d.querySelector('#topics .tile')).toBeNull();
     expect([...d.querySelectorAll('#topics a[href^="/topics/"]')].map((a) => a.getAttribute('href'))).toEqual(['/topics/networking/']);
-    expect(d.querySelectorAll('#topics .topics-win__list li').length).toBe(13);
-    expect(d.querySelectorAll('#topics .topics-win__list li.is-on').length).toBe(1);
+    const covers = d.querySelectorAll('#topics .cover-win');
+    expect(covers.length).toBe(1);
+    expect(covers[0].getAttribute('href')).toBe('/articles/only-article/');
+    expect(covers[0].querySelector('img[src="/articles/only-article/cover.svg"]')).not.toBeNull();
+    // no roadmap of unwritten topics
+    expect(d.querySelector('.topics-win')).toBeNull();
+    expect(text(d.querySelector('#topics'))).not.toMatch(/\bNext\b|written about/);
   });
 
   // final review M5: this fixture's authors/akhila.json carries "id": "akhila-json-id" (the validator rejects

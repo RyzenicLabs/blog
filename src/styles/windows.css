@@ -38,10 +38,6 @@
 .lead__title a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lead__title a:focus-visible { outline: 2px solid #1f4fc4; outline-offset: 2px; border-radius: 2px; }
 .lead__meta { font-size: 13px; color: #4d5257; margin: 0; }
-.lead__body--steps { gap: 0; padding-block: 12px 22px; }
-.lead__step { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid rgb(0 0 0 / .06); margin: 0; font-size: 15px; }
-.lead__step:first-child { border-top: 0; }
-.lead__step i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #e8eefb; color: #1b45b0; font-style: normal; font-size: 13px; font-weight: 600; }
 
 .d-card {
   background: #fff; color: #16181a; border-radius: 12px; padding: 14px 16px; font: 400 14px/1.4 var(--font-text); text-align: left;

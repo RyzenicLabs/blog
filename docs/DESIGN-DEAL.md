@@ -145,7 +145,7 @@ Fonts in `tokens.fonts`: heading `Red Hat Display` (`public/fonts/red-hat-displa
 
 - **Close word:** Base sets `footer .close__word` to `clamp(40px, 10.4vw, 156px)` at every width, which is 8/11 of the kit's size for the eleven letters of RyzenicLabs. This replaces the old `13vw` phone rule.
 - **Windows:** the drawn windows and cards (`src/styles/windows.css`) restate the kit's demo `.d-win` and `.d-card`, because `demo.css` is never linked.
-- **Share image:** `public/share.jpg` is now the real Home hero's 1440 tile from `shoot.mjs`. It was shot from the production build (the empty state), so no draft's title or cover is published. This machine's Chrome reports `prefers-color-scheme: dark` and `shoot.mjs` can force only dark, so the tile shows the dark theme.
+- **Share image:** `public/share.jpg` is the real Home hero at 1440×900, light theme, shot on 2026-12-17 from the root-path preview build of the published articles (no drafts), after the process copy was removed from Home and About.
 
 ## Cover style (Task 4)
 
