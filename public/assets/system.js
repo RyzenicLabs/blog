@@ -548,10 +548,12 @@ function pictures() {
    system.css) and <html data-placeholders="n">; <html data-fx-repeat="id ...">. */
 const PLACEHOLDER = /\[[^\]\n]{1,60}\]|\((?:sample|placeholder|example)[^)]{0,30}\)|\bsample (?:figure|price|name|quote|number|photo|page)s?\b|\bplaceholder\b|\bnames and figures\b|\b(?:are|is) (?:examples?|illustrative|invented)\b|\bfor illustration\b|\b(?:made|drawn|rendered) in code\b|\bphotographs? (?:follow|to follow|coming)\b|\bto be replaced\b|[\w.+-]+@[\w-]+\.example\b|\bwww\.[\w-]+\.example\b/i;
 function guards() {
+  // a check for whoever builds the site: a visitor never sees the marks, and code such as items[0] is not one
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
   const html = document.documentElement;
   let n = 0;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-    acceptNode: t => (t.parentElement?.closest('script, style, template, noscript') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    acceptNode: t => (t.parentElement?.closest('script, style, template, noscript, pre, code') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   });
   for (let t = walk.nextNode(); t; t = walk.nextNode()) {
     if (PLACEHOLDER.test(t.textContent)) { t.parentElement.setAttribute('data-placeholder', ''); n++; }

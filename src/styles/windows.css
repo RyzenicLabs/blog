@@ -30,7 +30,7 @@
 .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #dcdfe2; }
 
 .lead__body { display: grid; gap: 10px; padding: 18px var(--ly-cut-room, 18px) 22px 18px; }
-.lead__cover { display: block; aspect-ratio: 2 / 1; border-radius: 8px; overflow: hidden; background: #eef0f2; }
+.lead__cover { display: block; aspect-ratio: 5 / 2; border-radius: 8px; overflow: hidden; background: #eef0f2; }
 .lead__cover > img { width: 100%; height: 100%; object-fit: cover; }
 .lead__topic { font-size: 13px; font-weight: 500; color: #1f4fc4; margin: 4px 0 0; }
 .lead__title { font: 500 22px/1.25 var(--font-display); letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
@@ -48,11 +48,12 @@
 .hero__art > .ly-piece--note { left: calc(var(--s-8) + var(--s-4)); bottom: var(--s-6); width: 280px; z-index: 2; }
 .d-note__head { font-weight: 600; margin: 0 0 4px; }
 .d-note__line { display: flex; align-items: center; gap: 10px; padding: 7px 0; margin: 0; font-size: 13px; color: #3d4247; border-top: 1px solid rgb(0 0 0 / .06); }
+.hero__art .d-note__line > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .d-note__line i { width: 18px; height: 18px; border-radius: 50%; flex: none; display: grid; place-items: center; background: #e7f4ec; color: #17673f; font-style: normal; font-size: 12px; font-weight: 700; }
 .d-note__line i.no { background: #fbe6e3; color: #a3271b; }
 .d-note__line b { font-weight: 500; color: #16181a; }
-/* under 1280 the window is too narrow for the card to sit beside its meta line, so the window stands alone */
-@media (max-width: 1279px) { .hero__art > .ly-piece--note { display: none; } }
+/* under 1280 wide or 860 tall the card would cover the title or its meta line, so the window stands alone */
+@media (max-width: 1279px), (max-height: 859px) { .hero__art > .ly-piece--note { display: none; } }
 @media (max-width: 639px) {
   /* a phone's frame is short: the window keeps its words (topic, title, meta) and leaves the cover to the cards */
   .lead__cover { display: none; }
