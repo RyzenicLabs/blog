@@ -12,10 +12,9 @@ describe('kit assets', () => {
     for (const f of ['assets/system.js', 'assets/motion/motion.js', 'assets/effects/fx.js', 'assets/ui/ui.js', 'assets/moments/moments.js']) {
       expect(refs, f).toContain(f);
     }
-    // id-based loads: the dealt effect and the dealt moment (Home's statement; About has none since the
-    // process steps were removed)
+    // id-based load: the dealt effect. No page has a dealt moment
     expect(refs).toContain('assets/effects/painterly-landscape/effect.js');
-    expect(refs).toContain('assets/moments/liquid-type/moment.js');
+    expect([...refs].filter((r) => /^assets\/moments\/[^/]+\/moment\.js$/.test(r))).toEqual([]);
   });
 
   test('every /assets/ file a built page, stylesheet or script names exists in the build', () => {
