@@ -57,11 +57,11 @@ This is safe because of how the update finds its target. In PostgreSQL's Read Co
 
 ### The other four guards
 
-When the check reads something other than the row being written, one of these takes the place of the `WHERE` condition:
+When a simple `WHERE` condition is not enough, use one of these:
 
 - Version column: for stale forms, send an integer `version` with the form, require it on save (`AND version = 7`) and increment it on every write.
 - `SELECT ... FOR UPDATE`: when the decision lives in application code, lock the row first; other writers to it wait until the transaction ends.
-- Unique index with `ON CONFLICT`: when the rule is "this must not exist yet", the index is the real check, and `ON CONFLICT DO NOTHING` returns no row when the value is taken.
+- Unique index with `ON CONFLICT`: when the rule is "this must not exist yet", the index is the real check, and `ON CONFLICT DO NOTHING` inserts no row when the value is taken.
 - Serializable with retry: when the rule spans rows the write does not touch, PostgreSQL fails one transaction with SQLSTATE `40001` if the combined result matches no serial order, and the caller retries the whole transaction.
 
 ## Where the guard quietly stops guarding
